@@ -85,7 +85,7 @@ body { font-family: Inter, sans-serif; color: #141518; -webkit-print-color-adjus
 `;
 function card({ brand, zone, qrUrl, code, spare }) {
   const B = BR[brand], hotel = HOTEL_ZONES.includes(zone);
-  const logo = B.logo ? `<img src="file://${path.join(ROOT, 'img/brands', B.logo)}" style="height:${B.h}mm" alt="">` : `<span class="tx">${hotel ? 'Отзыв гостя' : 'АЗС'} · Қонақ пікірі</span>`;
+  const logo = B.logo ? `<img src="file://${path.join(ROOT, 'public/img/brands', B.logo)}" style="height:${B.h}mm" alt="">` : `<span class="tx">${hotel ? 'Отзыв гостя' : 'АЗС'} · Қонақ пікірі</span>`;
   const qr = spare ? '' : qrUrl ? `<div class="qr">${qrSvg(qrUrl)}</div>` : `<div class="qr ph">QR<br>34×34 mm<br>可变数据<br>variable</div>`;
   const right = spare ? `<b>${ZC[zone]}</b>` : code ? `<b>${esc(code)} · ${ZC[zone]}</b>` : `<b class="ph">{${hotel ? 'HOTEL' : 'AZS'}} · ${ZC[zone]}</b>`;
   return `<div class="pg"><div class="band" style="background:${B.col}"></div><div class="trim">

@@ -1,4 +1,4 @@
-"""Логотипы без фона → img/brands. Запуск: python3 tools/prepare_logos.py <папка исходников> img/brands
+"""Логотипы без фона → public/img/brands. Запуск: python3 tools/prepare_logos.py <папка исходников> public/img/brands
    Ожидаемые имена исходников: 1.png (Keruen Inn), 3.webp (GasEnergy), 6.jpg (Меркурий), 7.png (Газпром нефть)."""
 import sys
 from collections import deque
