@@ -7,7 +7,7 @@ import { PR, SP, APP } from '../lib/data.js';
 import { ST, FEED, INCIDENTS, zn, chip, cmtText, fixText, filCities, inScope, takeAlert, closeAlert, incidentAct, findRev } from '../lib/model.js';
 import { BrandLogo, brandName } from '../lib/brands.jsx';
 import { openStation, openExport } from '../lib/nav.js';
-import { Card, PageHead, Segmented, Button, Hint, Pill, softSpring, spring } from '../ui/kit.jsx';
+import { Card, PageHead, Segmented, Button, Pill, InfoTip, Disclosure, softSpring, spring } from '../ui/kit.jsx';
 import { Dialog } from '../ui/Overlay.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { Face } from '../ui/Face.jsx';
@@ -47,18 +47,15 @@ function StaffCard() {
   const inCity = Object.keys(SP.byStation).filter(n => byNum[n] && byNum[n].city.ru === APP.pilotCity).length;
   const unk = Object.keys(SP.unknown || {});
   return (
-    <>
-      <h2 className="sec-h" id="staff-phones">{t('sp.h')}</h2>
-      <Card>
-        <div className="small muted" style={{ marginBottom: 12 }}>{t('sp.sub', { n: SP.total, ops, st: Object.keys(SP.byStation).length, other })}</div>
-        {rows.length ? <div className="row" style={{ gap: 6 }}>{rows.map(([n, c]) => { const s = byNum[n]; return s
-          ? <motion.button key={n} type="button" whileTap={{ scale: .94 }} className="st-chip" onClick={() => openStation(s)} title={t('sp.chip', { n: c, all: s.staff || '—' })}>{n} <b>{c}</b></motion.button>
-          : <span key={n} className="st-chip" title={t('sp.unk1')}>{n} <b>{c}</b> ⚠</span> })}</div> : <div className="muted small">{t('sp.none')}</div>}
-        <ul className="sp-list"><li>{t('sp.a1')}</li><li>{t('sp.a2')}</li><li>{t(inCity ? 'sp.a3n' : 'sp.a3', { city: loc(APP.pilotCity), n: inCity })}</li></ul>
-        {unk.length > 0 && <div className="small muted" style={{ marginTop: 8 }}>⚠ {t('sp.unk', { list: unk.join(', ') })}</div>}
-        <div className="small muted" style={{ marginTop: 6 }}>{t('sp.src', { src: loc(SP.source), d: SP.updated.split('-').reverse().join('.') })}</div>
-      </Card>
-    </>
+    <Disclosure className="card mt-l" id="staff-phones" title={t('sp.h')} sub={t('sp.src', { src: loc(SP.source), d: SP.updated.split('-').reverse().join('.') })}
+      icon={<Icon name="phone" size={16} stroke={2.2} />} iconBg="#8E8E93" right={<span className="pill p-x">{SP.total}</span>}>
+      <div className="small muted" style={{ marginBottom: 12 }}>{t('sp.sub', { n: SP.total, ops, st: Object.keys(SP.byStation).length, other })}</div>
+      {rows.length ? <div className="row" style={{ gap: 6 }}>{rows.map(([n, c]) => { const s = byNum[n]; return s
+        ? <motion.button key={n} type="button" whileTap={{ scale: .94 }} className="st-chip" onClick={() => openStation(s)} title={t('sp.chip', { n: c, all: s.staff || '—' })}>{n} <b>{c}</b></motion.button>
+        : <span key={n} className="st-chip" title={t('sp.unk1')}>{n} <b>{c}</b> ⚠</span> })}</div> : <div className="muted small">{t('sp.none')}</div>}
+      <ul className="sp-list"><li>{t('sp.a1')}</li><li>{t('sp.a2')}</li><li>{t(inCity ? 'sp.a3n' : 'sp.a3', { city: loc(APP.pilotCity), n: inCity })}</li></ul>
+      {unk.length > 0 && <div className="small muted" style={{ marginTop: 8 }}>⚠ {t('sp.unk', { list: unk.join(', ') })}</div>}
+    </Disclosure>
   );
 }
 
@@ -75,11 +72,10 @@ export default function Alerts() {
   const sr = solve && findRev(solve);
   return (
     <>
-      <PageHead eyebrow={t('al.sub')} title={t('al.h1')}>
+      <PageHead eyebrow={t('al.sub')} title={t('al.h1')} info={t('al.hint')}>
         <Segmented items={['open', 'late', 'done'].map(k => ({ value: k, label: t('al.f.' + k, { n: cnt[k] }) }))} value={AF} onChange={v => { S.af = v; bump() }} label={t('al.h1')} />
         <Button variant="gray" size="sm" icon="excel" onClick={() => openExport('problems')}>{t('xl.btnShort')}</Button>
       </PageHead>
-      <Hint className="mb">{t('al.hint')}</Hint>
       <Card className="al-card">
         <AnimatePresence initial={false} mode="popLayout">
           {list.length ? list.slice(0, 60).map(r => <AlertRow key={r.id} r={r} onSolve={setSolve} />)
@@ -87,23 +83,20 @@ export default function Alerts() {
         </AnimatePresence>
         {list.length > 60 && <div className="muted small" style={{ paddingTop: 10 }}>{t('al.more', { n: list.length })}</div>}
       </Card>
-      <h2 className="sec-h" id="incidents">{t('al.susp')}</h2>
+      <h2 className="sec-h card-title" id="incidents">{t('al.susp')}<InfoTip>{PR ? t('al.protect', { d: fmt(PR.ntagDna) }) : t('al.protectNp')}</InfoTip></h2>
       <Card>
         {inc.length ? inc.map(i => (
           <div className="al" key={i.id} id={'inc-' + i.id}>
             <div className={'inc-ic ' + (i.type === 'burst' ? 'r' : 'o')}><Icon name={i.type === 'burst' ? 'flag' : 'bellOff'} size={19} stroke={2} /></div>
             <div className="al-b">
-              <div className="row" style={{ gap: 6 }}><b>{t('inc.' + i.type + '.title')}</b>{i.status === 'new' ? <Pill tone="r">{t('inc.new')}</Pill> : i.status === 'excl' ? <Pill tone="x">{t('inc.excl')}</Pill> : <Pill tone="g">{t('inc.ok')}</Pill>}</div>
+              <div className="row" style={{ gap: 6 }}><b>{t('inc.' + i.type + '.title')}</b><InfoTip><p>{t('inc.' + i.type + '.det')}</p><p>{t('inc.tag', { uid: i.z.uid })}</p></InfoTip>{i.status === 'new' ? <Pill tone="r">{t('inc.new')}</Pill> : i.status === 'excl' ? <Pill tone="x">{t('inc.excl')}</Pill> : <Pill tone="g">{t('inc.ok')}</Pill>}</div>
               <div className="small" style={{ marginTop: 2 }}>{brandName(i.z.st.brand)} {i.z.st.num} · {zn(i.z.k, 'n')} · {loc(i.z.st.city)} · {ago(now() - i.t)}</div>
-              <div className="small muted" style={{ marginTop: 4 }}>{t('inc.' + i.type + '.det')}</div>
-              <div className="small muted" style={{ marginTop: 4 }}>{t('inc.tag', { uid: i.z.uid })}</div>
             </div>
             <div className="al-acts">{i.status === 'new' && (i.type === 'burst'
               ? <><Button size="sm" variant="red" onClick={() => incidentAct(i.id, 'excl')}>{t('inc.btnExcl')}</Button><Button size="sm" variant="gray" onClick={() => incidentAct(i.id, 'ok')}>{t('inc.btnOk')}</Button></>
               : <Button size="sm" onClick={() => incidentAct(i.id, 'ok')}>{t('inc.btnChecked')}</Button>)}</div>
           </div>
         )) : <div className="muted">{t('inc.none')}</div>}
-        <div className="small muted sep-top">{PR ? t('al.protect', { d: fmt(PR.ntagDna) }) : t('al.protectNp')}</div>
       </Card>
       <StaffCard />
       <Dialog open={!!sr} onClose={() => setSolve(null)} label={t('md.what')}>

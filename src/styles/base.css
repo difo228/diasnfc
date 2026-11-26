@@ -291,7 +291,7 @@ main.main { margin-left: var(--side-w); padding: 34px clamp(20px, 3.4vw, 48px) 5
 .kpi-v { font: 750 32px/1.1 var(--font-d); letter-spacing: -.03em; margin-top: 8px; font-variant-numeric: tabular-nums; white-space: nowrap }
 .kpi-v small { font-size: 15px; font-weight: 600; color: var(--gray); letter-spacing: -.01em; margin-left: 4px }
 .kpi-s { font-size: 12.5px; color: var(--gray); margin-top: 4px; line-height: 1.35 }
-.hbar { display: grid; grid-template-columns: minmax(110px, 38%) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 6px 0; font-size: 14px; width: 100%; text-align: left }
+.hbar { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(44px, 1fr) auto; gap: 12px; align-items: center; padding: 6px 0; font-size: 14px; width: 100%; text-align: left }
 .hbar-btn { border-radius: 8px } .hbar-btn:hover .hbar-l { color: var(--link) }
 .hbar-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .hbar-r { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right }
@@ -340,3 +340,26 @@ tr.click:hover td:first-child { border-radius: 10px 0 0 10px } tr.click:hover td
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important } }
 @media print { .side, .navbar, .tabbar, .foot { display: none !important } main.main { margin: 0; padding: 0 } .card { box-shadow: none } }
+
+/* ---------- пояснения по запросу (ⓘ) и раскрывающиеся блоки ---------- */
+.card-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.large-title .itip { vertical-align: 6px; margin-left: 8px }
+.itip { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--gray2); flex: none; transition: color .15s, background-color .15s; font-size: 0 }
+.itip:hover, .itip.on { color: var(--blue); background: var(--tint-b) }
+.itip-pop { position: fixed; z-index: 110; padding: 12px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.5; color: var(--ink2); font-weight: 400; letter-spacing: -.005em;
+  background: var(--mat-menu); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); box-shadow: var(--sh-pop) }
+.itip-pop p + p, .itip-pop div + div { margin-top: 6px }
+.disc-group { background: var(--card); border-radius: var(--r-xl); box-shadow: var(--sh-card); overflow: hidden }
+.disc-group > * + * { box-shadow: inset 0 .5px 0 var(--sep2) }
+.disc-h { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 18px; text-align: left; min-height: 58px; transition: background-color .15s }
+.disc-h:hover { background: var(--fill) }
+.disc-ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--fill); font-size: 17px; color: #fff }
+.disc-t { flex: 1; min-width: 0; display: grid; gap: 1px }
+.disc-t b { font-size: 16px; font-weight: 600; letter-spacing: -.015em }
+.disc-t small { font-size: 13px; color: var(--gray) }
+.disc-r { flex: none; display: flex; align-items: center; gap: 8px }
+.disc-chev { color: var(--gray2); display: inline-flex; flex: none }
+.disc-in { padding: 4px 18px 20px }
+.card.disc { padding: 0 }
+.card.disc + .card.disc { margin-top: 12px }
+@media (max-width: 760px) { .disc-h { padding: 12px 14px } .disc-in { padding: 2px 14px 16px } }

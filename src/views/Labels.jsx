@@ -68,11 +68,10 @@ export default function Labels() {
     <>
       <PageHead eyebrow={t('nav.g.setup')} title={t('lb.h1')} />
       <div className="grid g2">
-        <Card title={t('lb.howMany')}>
+        <Card title={t('lb.howMany')} info={PR ? t('lb.warn', { st: fmt(c.stands), wc: fmt(c.wcDb), d: fmt(c.wcN - c.wcDb), sum: fmt((c.wcN - c.wcDb) * 1.2 * PR.sticker) }) : t('lb.warnNp', { st: fmt(c.stands), wc: fmt(c.wcDb), d: fmt(c.wcN - c.wcDb) })}>
           <div className="tw"><LabelTable c={c} /></div>
-          <Warn className="mt">{PR ? t('lb.warn', { st: fmt(c.stands), wc: fmt(c.wcDb), d: fmt(c.wcN - c.wcDb), sum: fmt((c.wcN - c.wcDb) * 1.2 * PR.sticker) }) : t('lb.warnNp', { st: fmt(c.stands), wc: fmt(c.wcDb), d: fmt(c.wcN - c.wcDb) })}</Warn>
         </Card>
-        <Card title={t('lb.mock')}>
+        <Card title={t('lb.mock')} info={<><p>{t('lb.note')}</p><p>{t('lb.fire')}</p></>}>
           <div className="row" style={{ marginBottom: 16, gap: 10 }}>
             <Segmented items={['Qazaq Oil', 'GasEnergy', 'Keruen Inn'].map(b => ({ value: b, aria: brandName(b), label: <BrandLogo brand={b} size="xs" /> }))} value={lb.brand} onChange={b => setLb({ brand: b, zone: b === 'Keruen Inn' ? 'room' : 'wc' })} className="brand-seg" />
             <Segmented items={zs.map(k => ({ value: k, label: zn(k, 'short') }))} value={lb.zone} onChange={z => setLb(x => ({ ...x, zone: z }))} />
@@ -82,19 +81,16 @@ export default function Labels() {
               <Sticker brand={lb.brand} k={lb.zone} />
             </motion.div>
           </AnimatePresence>
-          <div className="small muted" style={{ marginTop: 14 }}>{t('lb.note')}</div>
         </Card>
       </div>
-      <Card className="mt-l" title={`${t('lb.reg')} ${S.role === 'ceo' ? '' : t('lb.regYour')}`} sub={t('lb.regSub', { n: fmt(zones.length), p: prob.length })}>
+      <Card className="mt-l" title={`${t('lb.reg')} ${S.role === 'ceo' ? '' : t('lb.regYour')}`} sub={t('lb.regSub', { n: fmt(zones.length), p: prob.length })} info={t('lb.regNote')}>
         <div className="tw"><table>
           <thead><tr><th>{t('th.obj')}</th><th>{t('th.zone')}</th><th>UID</th><th>{t('lb.th.inst')}</th><th>{t('lb.th.rev7')}</th><th>{t('th.status')}</th></tr></thead>
           <tbody>{[...prob, ...sample.filter(z => !prob.includes(z))].slice(0, 16).map(z => (
             <tr key={z.id} className="click" onClick={() => openStation(z.st)}><td><b>{z.st.num}</b> <span className="muted small">{loc(z.st.city)}</span></td><td>{zn(z.k, 'short')}</td><td><code>{z.uid}</code></td><td>{z.installed.split('-').reverse().join('.')}</td><td>{zAgg(z, 7).n}</td><td><TagPill z={z} /></td></tr>
           ))}</tbody>
         </table></div>
-        <div className="small muted" style={{ marginTop: 10 }}>{t('lb.regNote')}</div>
       </Card>
-      <Warn className="mt-l">{t('lb.fire')}</Warn>
     </>
   );
 }

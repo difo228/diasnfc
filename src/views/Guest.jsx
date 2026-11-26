@@ -165,7 +165,7 @@ export default function Guest() {
   const options = useMemo(() => ST.map(x => ({ value: String(x.id), label: `${brandName(x.brand)} ${x.num} · ${loc(x.city)}`, desc: x.zones.map(z => zn(z.k, 'short')).join(', '), search: x.num + ' ' + x.city.ru + ' ' + x.city.kk + ' ' + x.addr.ru + ' ' + (x.addr.kk || ''), icon: <BrandLogo brand={x.brand} size="xs" /> })), [S.lang]);
   return (
     <>
-      <PageHead eyebrow={t('g.kicker')} title={t('g.h1')} />
+      <PageHead eyebrow={t('g.kicker')} title={t('g.h1')} info={t('g.rules')} />
       <div className="guest">
         <Phone st={st} zk={zone} ch={ch} lang={lang} setLang={setLang} onRev={setRv} />
         <div className="ctrl">
@@ -178,12 +178,10 @@ export default function Guest() {
             <div className="field mt"><span className="field-l">{t('g.how')}</span>
               <Segmented items={[{ value: 'nfc', label: t('g.nfc') }, { value: 'qr', label: t('g.qr') }]} value={ch} onChange={setCh} label={t('g.how')} /></div>
           </Card>
-          <Card title={t('g.link')}>
+          <Card title={t('g.link')} info={t('g.linkNote')}>
             <a href={guestLink(st.num, zone, ch)} target="_blank" rel="noopener" className="g-link"><code>{guestLink(st.num, zone, ch)}</code><Icon name="external" size={14} /></a>
-            <div className="small muted" style={{ marginTop: 8 }}>{t('g.linkNote')}</div>
           </Card>
           <MgrLog rv={rv} />
-          <Hint>{t('g.rules')}</Hint>
         </div>
       </div>
     </>

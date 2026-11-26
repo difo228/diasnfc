@@ -20,7 +20,7 @@ function NetsCard() {
   if (!rows.length) return null;
   const na = <dd className="na">{t('nc.na')}</dd>;
   return (
-    <Card title={t('nc.h')} sub={t('nc.sub')} className="mb-l">
+    <Card title={t('nc.h')} info={t('nc.sub')} className="mb-l">
       <motion.div className="nc-grid" variants={stagger} initial="hidden" animate="show">
         {rows.map(r => (
           <motion.div key={r.b} className="nc" variants={item}>
@@ -54,9 +54,8 @@ export default function Analytics() {
       </PageHead>
       <NetsCard />
       <div className="grid g2">
-        <Card title={t('an.reasons')} delay={.02}>
+        <Card title={t('an.reasons')} delay={.02} info={t('an.example', { r: reasons[0] ? chip(reasons[0][0]).toLocaleLowerCase(S.lang) : '—', n: reasons[0] ? rs[reasons[0][0]].size : 0 })}>
           {reasons.length ? reasons.map(([c, v]) => <HBar key={c} label={chip(c)} value={v / rmax * 100} color="var(--orange)" right={<span className="muted">{t('an.objs', { v, n: rs[c].size })}</span>} />) : <div className="muted">{t('an.noData')}</div>}
-          <div className="small muted" style={{ marginTop: 10 }}>{t('an.example', { r: reasons[0] ? chip(reasons[0][0]).toLocaleLowerCase(S.lang) : '—', n: reasons[0] ? rs[reasons[0][0]].size : 0 })}</div>
         </Card>
         <Card title={t('an.trend')} delay={.06}>
           <svg viewBox="0 0 480 110" className="chart" aria-hidden="true">
@@ -65,20 +64,17 @@ export default function Analytics() {
           </svg>
           <div className="legend"><span><Dot color="var(--bar-soft)" />{t('an.legBars', { n: fmt(nmax) })}</span><span><Dot color="var(--blue)" />{t('an.legLine', { a: f1(3.5) })}</span></div>
         </Card>
-        <Card title={t('an.resp')} sub={t('an.respSub')} delay={.1}>
+        <Card title={t('an.resp')} delay={.1} info={<><p>{t('an.respSub')}</p><p>{t('an.respNote')}</p></>}>
           {fr.map(x => <HBar key={x.f} label={<>{filCode(x.f)} <span className="muted small">{filCities(x.f)}</span></>} value={x.v / fmax * 100} color={x.v >= .5 ? 'var(--green)' : 'var(--orange)'} right={f2(x.v)} />)}
-          <div className="small muted" style={{ marginTop: 8 }}>{t('an.respNote')}</div>
         </Card>
-        <Card title={t('an.nfc')} delay={.14}>
+        <Card title={t('an.nfc')} delay={.14} info={t('an.nfcNote')}>
           {Object.entries(ct).map(([k, v]) => { const tt = v.nfc + v.qr; return tt ? <div key={k} className="hbar"><span className="hbar-l">{zn(k, 'n')}</span><div className="bar"><motion.i style={{ background: 'var(--blue)' }} initial={{ width: 0 }} whileInView={{ width: v.nfc / tt * 100 + '%' }} viewport={{ once: true }} transition={softSpring} /><motion.i style={{ background: 'var(--neutral-bar)' }} initial={{ width: 0 }} whileInView={{ width: v.qr / tt * 100 + '%' }} viewport={{ once: true }} transition={softSpring} /></div><span className="hbar-r">{t('an.nfcShare', { p: pct(v.nfc / tt) })}</span></div> : null })}
-          <div className="small muted" style={{ marginTop: 8 }}>{t('an.nfcNote')}</div>
         </Card>
-        <Card title={t('an.ab')} sub={t('an.abSub')} delay={.18}>
+        <Card title={t('an.ab')} delay={.18} info={<><p>{t('an.abSub')}</p><p>{t('an.abNote')}</p></>}>
           <HBar label={t('an.abA')} value={100} color="var(--green)" right={f2(.34)} />
           <HBar label={t('an.abB')} value={56} color="var(--neutral-bar)" right={f2(.19)} />
-          <div className="small muted" style={{ marginTop: 8 }}>{t('an.abNote')}</div>
         </Card>
-        <Card title={t('an.ms')} delay={.22}>
+        <Card title={t('an.ms')} delay={.22} info={t('an.ms.note')}>
           <div className="tw"><table className="cmp">
             <thead><tr><th></th><th>{t('an.ms.mp')}</th><th>{t('an.ms.nfc')}</th></tr></thead>
             <tbody>
@@ -87,7 +83,6 @@ export default function Analytics() {
               <tr><td>{t('an.ms.r3')}</td><td data-l={t('an.ms.mp')}>{t('an.ms.r3a')}</td><td data-l={t('an.ms.nfc')}>{t('an.ms.r3b')}</td></tr>
             </tbody>
           </table></div>
-          <div className="small muted" style={{ marginTop: 8 }}>{t('an.ms.note')}</div>
         </Card>
       </div>
     </>

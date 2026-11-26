@@ -1,7 +1,9 @@
 // UI-кит в стиле iOS: кнопки, сегменты, переключатели, поля, карточки, анимированные числа и полосы.
-import { useEffect, useId, useRef, useState } from 'react';
-import { motion, AnimatePresence, animate, useInView, useReducedMotion } from 'framer-motion';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, animate, useReducedMotion } from 'framer-motion';
 import { Icon } from './Icon.jsx';
+import { InfoTip } from './Info.jsx';
+export { InfoTip, Disclosure } from './Info.jsx';
 import { cx } from '../lib/cx.js';
 
 export const spring = { type: 'spring', stiffness: 520, damping: 40, mass: .9 };
@@ -120,13 +122,14 @@ export function NumberStepper({ value, onChange, step = 1, min = 0, placeholder,
 }
 
 // ---------- карточки и разметка ----------
-export function Card({ className, children, title, sub, right, delay = 0, as, ...rest }) {
+// info — пояснение за кнопкой ⓘ рядом с заголовком (вместо абзаца текста под карточкой)
+export function Card({ className, children, title, sub, right, info, delay = 0, as, ...rest }) {
   return (
     <motion.section className={cx('card', className)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
       transition={{ ...softSpring, delay }} {...rest}>
       {(title || right) && (
         <header className="card-h">
-          <div className="card-ht">{title && <h2>{title}</h2>}{sub && <div className="card-sub">{sub}</div>}</div>
+          <div className="card-ht">{title && <h2 className="card-title">{title}{info && <InfoTip>{info}</InfoTip>}</h2>}{sub && <div className="card-sub">{sub}</div>}</div>
           {right}
         </header>
       )}
@@ -134,12 +137,12 @@ export function Card({ className, children, title, sub, right, delay = 0, as, ..
     </motion.section>
   );
 }
-export function PageHead({ eyebrow, title, children }) {
+export function PageHead({ eyebrow, title, info, children }) {
   return (
     <div className="ph">
       <div className="ph-t">
         {eyebrow && <div className="eyebrow">{eyebrow}</div>}
-        <h1 className="large-title">{title}</h1>
+        <h1 className="large-title">{title}{info && <InfoTip>{info}</InfoTip>}</h1>
       </div>
       {children && <div className="ph-a">{children}</div>}
     </div>
@@ -148,20 +151,24 @@ export function PageHead({ eyebrow, title, children }) {
 export const Pill = ({ tone = 'x', children, className, ...rest }) => <span className={cx('pill', 'p-' + tone, className)} {...rest}>{children}</span>;
 export const Dot = ({ color }) => <i className="dot" style={{ background: color }} />;
 
-// ---------- анимированное число (считает от 0 при появлении на экране) ----------
+// ---------- анимированное число ----------
+// считает от нуля, только если число видно при появлении; ниже экрана — сразу итог (никогда не «застревает» на нуле)
 export function Num({ value, format = v => Math.round(v).toLocaleString('ru-RU'), className }) {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-20px' });
   const reduce = useReducedMotion();
-  const [shown, setShown] = useState(reduce ? value : 0);
-  const prev = useRef(reduce ? value : 0);
-  useEffect(() => {
-    if (!inView || value == null || isNaN(value)) return;
-    if (reduce) { setShown(value); prev.current = value; return }
-    const c = animate(prev.current, value, { duration: .9, ease: [.22, 1, .36, 1], onUpdate: v => setShown(v) });
+  const [shown, setShown] = useState(value);
+  const prev = useRef(null);
+  useLayoutEffect(() => {
+    if (value == null || isNaN(value)) return;
+    const r = ref.current && ref.current.getBoundingClientRect();
+    const visible = r && r.top < innerHeight && r.bottom > 0;
+    const from = prev.current == null ? 0 : prev.current;
     prev.current = value;
-    return () => c.stop();
-  }, [value, inView, reduce]);
+    if (reduce || !visible || from === value) { setShown(value); return }
+    setShown(from);
+    const c = animate(from, value, { duration: .9, ease: [.22, 1, .36, 1], onUpdate: v => setShown(v), onComplete: () => setShown(value) });
+    return () => { c.stop(); setShown(value) };
+  }, [value, reduce]);
   return <span ref={ref} className={cx('num', className)}>{value == null || isNaN(value) ? '—' : format(shown)}</span>;
 }
 
@@ -179,7 +186,7 @@ export function HBar({ label, value, color, right, className, onClick }) {
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag type={onClick ? 'button' : undefined} className={cx('hbar', onClick && 'hbar-btn', className)} onClick={onClick}>
-      <span className="hbar-l">{label}</span>
+      <span className="hbar-l" title={typeof label === 'string' ? label : undefined}>{label}</span>
       <Bar value={value} color={color} />
       <span className="hbar-r">{right}</span>
     </Tag>

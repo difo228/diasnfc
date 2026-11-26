@@ -7,7 +7,7 @@ import { INS } from '../lib/data.js';
 import { ST, FIL, filCode, filCities, nfcIdx, spearman } from '../lib/model.js';
 import { BrandLogo } from '../lib/brands.jsx';
 import { openStation, openExport } from '../lib/nav.js';
-import { Card, PageHead, Segmented, Button, HBar, Hint, Warn, Pill, SearchField, Switch, Num, stagger, item, spring } from '../ui/kit.jsx';
+import { Card, PageHead, Segmented, Button, HBar, Warn, Pill, SearchField, Switch, Num, InfoTip, stagger, item, spring } from '../ui/kit.jsx';
 import { Select } from '../ui/Select.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { SrcTag } from '../components/common.jsx';
@@ -84,6 +84,7 @@ export default function Rating() {
       {r.s && <Icon name="chevron" size={14} className="muted" />}
     </button></motion.li>
   );
+  const corr = <><p>{t('rt.corr', { rho: f2(rho), n: both.length, str: Math.abs(rho) >= .5 ? t('rt.strong') : Math.abs(rho) >= .3 ? t('rt.mid') : t('rt.weak') })}</p><p>{t('rt.miss', { m: miss.length, list: miss.map(r => r.num).join(', ') })}</p></>;
   const setSrc = k => { RT.src = k; RT.sort = k; RT.dir = k === 'cp' ? -1 : 1; bump() };
   return (
     <>
@@ -91,21 +92,18 @@ export default function Rating() {
         <Segmented items={['ms', 'cp', 'nfc'].map(k => ({ value: k, label: t('rt.src.' + k) }))} value={RT.src} onChange={setSrc} label={t('rt.h1')} />
         <Button variant="gray" size="sm" icon="excel" onClick={() => openExport('rating')}>{t('xl.btnShort')}</Button>
       </PageHead>
-      <div className="small muted src-line">{srcSub} <SrcTag k={key === 'nfc' ? 'demo' : 'real'} /></div>
       <AnimatePresence mode="wait">
         <motion.div key={key} className="split" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: .2 }}>
-          <Card title={t('rt.fil.' + key)}>
+          <Card title={<>{t('rt.fil.' + key)} <SrcTag k={key === 'nfc' ? 'demo' : 'real'} /></>} info={<><p>{srcSub}</p><p>{t('rt.filNote.' + key)}</p></>}>
             {fs.map(x => <HBar key={x.f} label={<>{filCode(x.f)} <span className="muted small">{filCities(x.f)}</span></>} value={x[key] / fmax * 100} color={key === 'cp' ? cpCol(x.cp) : scoreCol(x[key])}
               right={<>{key === 'cp' ? f1(x.cp) : pc1(x[key])}{key === 'ms' && x.ms25 != null && <span className="t-bad"> {f1(x.ms - x.ms25)}</span>}</>} />)}
-            <div className="small muted" style={{ marginTop: 10 }}>{t('rt.filNote.' + key)}</div>
           </Card>
           <Card>
             <div className="grid g2" style={{ gap: 16 }}>
-              {best.length ? <div><h3>{t('rt.best')}</h3><motion.ol className="rt-list" variants={stagger} initial="hidden" animate="show">{best.map(r => <Li key={r.num} r={r} />)}</motion.ol></div>
-                : <div><h3>{t('rt.zero')}</h3><div className="v-big t-good"><Num value={rows.filter(r => !r.ext && r.cp === 0).length} /></div><div className="small muted">{t('rt.zeroSub')}</div></div>}
+              {best.length ? <div><h3 className="card-title">{t('rt.best')}<InfoTip>{corr}</InfoTip></h3><motion.ol className="rt-list" variants={stagger} initial="hidden" animate="show">{best.map(r => <Li key={r.num} r={r} />)}</motion.ol></div>
+                : <div><h3 className="card-title">{t('rt.zero')}<InfoTip>{corr}</InfoTip></h3><div className="v-big t-good"><Num value={rows.filter(r => !r.ext && r.cp === 0).length} /></div><div className="small muted">{t('rt.zeroSub')}</div></div>}
               <div><h3>{t('rt.worst')}</h3><motion.ol className="rt-list" variants={stagger} initial="hidden" animate="show">{worst.map(r => <Li key={r.num} r={r} />)}</motion.ol></div>
             </div>
-            <Hint className="mt">{t('rt.corr', { rho: f2(rho), n: both.length, str: Math.abs(rho) >= .5 ? t('rt.strong') : Math.abs(rho) >= .3 ? t('rt.mid') : t('rt.weak') })} {t('rt.miss', { m: miss.length, list: miss.map(r => r.num).join(', ') })}</Hint>
           </Card>
         </motion.div>
       </AnimatePresence>

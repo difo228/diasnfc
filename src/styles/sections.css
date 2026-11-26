@@ -280,3 +280,42 @@ tr.total td { border-top: .5px solid var(--sep2) }
 .xl-f { display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-top: .5px solid var(--sep2); background: var(--mat-strong); flex-wrap: wrap }
 .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spin .7s linear infinite; display: inline-block }
 @keyframes spin { to { transform: rotate(360deg) } }
+
+/* «С чего начать» */
+.qs { margin: 4px 0 18px }
+.qs-h { font-size: 20px; margin-bottom: 10px }
+.qs-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+@media (max-width: 1200px) { .qs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 560px) { .qs-grid { grid-template-columns: minmax(0, 1fr); gap: 8px } }
+.qs-i { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; border-radius: 20px; background: var(--card); box-shadow: var(--sh-card); text-align: left; min-height: 76px; transition: box-shadow .2s }
+.qs-i:hover { box-shadow: var(--sh-card), 0 12px 28px -16px rgba(0,0,0,.35) }
+.qs-n { position: absolute; top: 8px; left: 8px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: var(--card); font-size: 11px; font-weight: 750; display: grid; place-items: center; z-index: 1 }
+.qs-ic { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; color: #fff; flex: none; box-shadow: inset 0 .5px 0 rgba(255,255,255,.3) }
+.qs-t { flex: 1; min-width: 0; display: grid; gap: 2px }
+.qs-t b { font-size: 15.5px; font-weight: 650; letter-spacing: -.015em; line-height: 1.25 }
+.qs-t small { font-size: 13px; color: var(--gray) }
+.qs-chev { color: var(--gray2); flex: none }
+.pr-group .disc-h { min-height: 64px }
+.pr-num-s { display: flex; align-items: center; gap: 12px }
+.pr-num-s > span { display: grid; justify-items: end; line-height: 1.1 }
+.pr-num-s b { font: 750 19px/1.1 var(--font-d); letter-spacing: -.02em; font-variant-numeric: tabular-nums }
+.pr-num-s small { font-size: 11.5px; color: var(--gray) }
+.pr-num-s .pr-spark { width: 72px; height: 26px; margin: 0 }
+@media (max-width: 560px) { .pr-num-s .pr-spark { display: none } }
+.pr-desc { color: var(--gray); margin-bottom: 4px; max-width: 80ch }
+.pr-group .pr-grid { margin-top: 12px; padding-top: 14px }
+.disc-lead { color: var(--gray); margin-bottom: 12px; max-width: 80ch }
+.disc-group .disc-ic { background: var(--fill); color: var(--ink) }
+.disc-group .pr-group .disc-ic, .pr-group .disc-ic { color: #fff }
+.disc-in .tw { margin: 0 -18px; padding: 0 18px }
+.more-btn { margin-top: 6px; padding-left: 0 }
+.flow2 { background: var(--card); border-radius: var(--r-xl); box-shadow: var(--sh-card); padding: 8px }
+.flow-steps { display: flex; flex-wrap: wrap; gap: 4px }
+.fstep { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; text-align: left; isolation: isolate }
+.fstep:hover:not(.on) { background: var(--fill) }
+.fstep b { font-size: 14px; font-weight: 600; line-height: 1.25 }
+.fstep .fs-n { margin: 0; width: 26px; height: 26px; font-size: 13px; background: var(--fill2); color: var(--ink); flex: none }
+.fstep.on .fs-n { background: var(--btn); color: #fff }
+.fstep-hl { position: absolute; inset: 0; border-radius: 14px; background: var(--tint-b); z-index: -1 }
+.flow-desc { padding: 10px 14px 8px; color: var(--ink2); font-size: 14.5px; min-height: 2.6em }
+.qs-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important }

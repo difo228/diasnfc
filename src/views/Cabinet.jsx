@@ -100,14 +100,13 @@ export default function Cabinet() {
       <KpiBlock stations={ss} />
       {S.role === 'mgr' ? <div style={{ maxWidth: 820 }}><StationBody s={B522} inline /></div> : (
         <div className="split">
-          <Card title={t('cab.map')}>
+          <Card title={t('cab.map')} info={t('cab.mapNoteLeaf') + (noXY.length ? ' ' + t('cab.noXY', { list: noXY.map(s => s.num).join(', ') }) : '')}>
             <Suspense fallback={<div className="cab-map" />}>
               <CabMap stations={ss} fitKey={S.role + '|' + S.brand} dataKey={S.role + '|' + S.brand + '|' + alertsKey} />
             </Suspense>
             <div className="legend">
               <span><Dot color="var(--green)" />{t('leg.hi')}</span><span><Dot color="var(--orange)" />{t('leg.mid')}</span><span><Dot color="var(--red)" />{t('leg.lo')}</span><span><Dot color="var(--dot-none)" />{t('leg.none')}</span>
             </div>
-            <div className="small muted" style={{ marginTop: 6 }}>{t('cab.mapNoteLeaf')}{noXY.length ? ' ' + t('cab.noXY', { list: noXY.map(s => s.num).join(', ') }) : ''}</div>
           </Card>
           {right}
         </div>
