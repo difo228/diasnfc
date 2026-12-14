@@ -22,7 +22,7 @@ fs.mkdirSync(path.join(OUT, 'previews'), { recursive: true });
 const ctx = vm.createContext({}); vm.runInContext('var window = this;', ctx);   // файлы сайта пишут в window.*
 for (const f of ['i18n/ru.js', 'i18n/kk.js', 'data/stations.js', 'js/app-config.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx);
 const I = ctx.I18N, DATA = ctx.STATIONS_DATA, APP = ctx.APP_CONFIG || {};
-const BASE = (process.argv[3] || APP.guestUrl || 'https://difo228.github.io/nfc/').replace(/#.*$/, '');
+const BASE = (process.argv[3] || APP.guestUrl || 'https://difo228.github.io/diasnfc/guest/').replace(/#.*$/, '');
 const qrcode = (() => { const c = { module: {} }; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(ROOT, 'vendor/qrcode/qrcode.js'), 'utf8') + ';this.qrcode=qrcode', c); return c.qrcode; })();
 const z = (k, f, l) => I[l]['zone.' + k + '.' + f];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

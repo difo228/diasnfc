@@ -18,7 +18,7 @@ import { KkMark } from '../components/StationSheet.jsx';
 import { fast, slow } from '../ui/motion.js';
 
 // ссылка в NFC-метке и QR-коде: рабочая страница гостя (js/app-config.js → guestUrl)
-export const guestLink = (num, zone, src) => (APP.guestUrl || 'https://difo228.github.io/nfc/') + '#' + String(num).replace(/[-‑]/g, '').toLowerCase() + '-' + zone + (src === 'qr' ? '-qr' : '');
+export const guestLink = (num, zone, src) => (APP.guestUrl || 'https://difo228.github.io/diasnfc/guest/') + '#' + String(num).replace(/[-‑]/g, '').toLowerCase() + '-' + zone + (src === 'qr' ? '-qr' : '');
 
 const push = { initial: { x: 24, opacity: 0 }, animate: { x: 0, opacity: 1 }, exit: { opacity: 0, transition: fast }, transition: slow };
 

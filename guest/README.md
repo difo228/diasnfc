@@ -2,20 +2,21 @@
 
 Гость касается телефоном NFC-таблички, ставит оценку смайлом и при желании указывает причину, оставляет комментарий и телефон.
 
-Рабочая страница (ссылки в напечатанных метках): https://difo228.github.io/nfc/
-В этом репозитории она собирается вместе с дашбордом: `src/guest/` → `dist/guest/` (на GitHub Pages — https://difo228.github.io/diasnfc/guest/).
+Рабочая страница: https://difo228.github.io/diasnfc/guest/
+Исходники — `src/guest/`, собирается вместе с дашбордом в `dist/guest/`.
+Старый адрес https://difo228.github.io/nfc/ (отдельный репозиторий) тоже работает, отзывы идут в ту же таблицу, но дизайн там прежний. Чтобы со старой метки открывалась новая страница, её нужно перезаписать.
 Локально: `npm run dev` → http://localhost:5173/guest/#b522-kassa.
 
 | Табличка | Ссылка для метки |
 |---|---|
-| 🧾 Касса | https://difo228.github.io/nfc/#b522-kassa |
-| ⛽ Заправщик | https://difo228.github.io/nfc/#b522-fuel |
-| 🚪 Выход | https://difo228.github.io/nfc/#b522-exit |
-| 🚻 Туалет | https://difo228.github.io/nfc/#b522-wc |
+| Касса | https://difo228.github.io/diasnfc/guest/#b522-kassa |
+| Заправщик | https://difo228.github.io/diasnfc/guest/#b522-fuel |
+| Выход | https://difo228.github.io/diasnfc/guest/#b522-exit |
+| Туалет | https://difo228.github.io/diasnfc/guest/#b522-wc |
 
 Для другой АЗС замените `b522` на её номер без дефиса (например, `z001`).
 
-Отели Keruen Inn (коды KI-01…KI-03, как в дашборде): зоны `reception` (ресепшн), `room` (номер), `rest` (ресторан), `lobbywc` (туалет в лобби) — например https://difo228.github.io/nfc/#ki01-room. С QR-кода к ссылке добавляется `-qr`: `#ki01-room-qr`.
+Отели Keruen Inn (коды KI-01…KI-03, как в дашборде): зоны `reception` (ресепшн), `room` (номер), `rest` (ресторан), `lobbywc` (туалет в лобби) — например https://difo228.github.io/diasnfc/guest/#ki01-room. С QR-кода к ссылке добавляется `-qr`: `#ki01-room-qr`.
 
 Логотипы сетей — `public/img/brands/` (прозрачные PNG; у Keruen Inn отдельный вариант для тёмной темы). Все ссылки и QR-коды есть на странице `#tags`, результаты — на `#results`.
 
