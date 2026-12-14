@@ -38,7 +38,7 @@ function apply(raw) {
     const s = byNum[x.station], T = ZT[x.zone], r = Math.round(Number(x.rating)), tm = Number(x.t);
     if (!s || !T || !(r >= 1 && r <= 5) || !tm) return null;
     const known = T.low.concat(T.high);
-    return { id: 'live-' + x.id, t: tm, d: Math.max(0, Math.floor((now() - tm) / DAY)), z: zoneFor(s, x.zone), r,
+    return { id: 'live-' + x.id, rid: String(x.id), t: tm, d: Math.max(0, Math.floor((now() - tm) / DAY)), z: zoneFor(s, x.zone), r,
       chips: (x.chips || []).filter(c => known.includes(c)), ch: x.src === 'qr' ? 'qr' : 'nfc', comment: String(x.comment || ''),
       phone: null, hasContact: !!x.hasContact, status: r <= 2 && x.status !== 'done' ? 'new' : 'done', doneAt: null, fix: null, live: true };
   }).filter(Boolean).sort((a, b) => b.t - a.t);

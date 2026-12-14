@@ -1,7 +1,9 @@
 // Petroretail NFC — приём отзывов со страницы гостя в Google Таблицу.
 // Установка: Таблица → Расширения → Apps Script → вставить этот файл целиком →
 // Развернуть → Новое развертывание → Веб-приложение (запуск от: «Я», доступ: «Все») →
-// ссылку …/exec вставить в CONFIG.endpoint в index.html.
+// ссылку …/exec вставить в src/guest/config.js (endpoint).
+// Обновили код: Развернуть → Управление развертываниями → ✏️ → Версия: «Новая версия» → Развернуть (ссылка не изменится).
+// Телефоны в дашборде: обновите страницу таблицы → меню «Дашборд» → «Код доступа к телефонам».
 
 const SHEET = 'Отзывы';
 const HEAD = ['Время', 'АЗС', 'Зона', 'Оценка', 'Причины', 'Комментарий', 'Телефон', 'Статус',
@@ -45,12 +47,54 @@ function rowOf_(sh, id) {
   return -1;
 }
 
+// ---------- телефоны гостей: только по коду доступа ----------
+// Код задаёт владелец таблицы в меню «Дашборд»; он хранится в свойствах скрипта, на сайте и в репозитории его нет.
+const KEY_PROP = 'DASH_KEY', KEY_MIN = 8, TRIES = 20, LOCK_SEC = 900;
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Дашборд').addItem('Код доступа к телефонам', 'setAccessCode').addToUi();
+}
+
+function setAccessCode() {
+  const ui = SpreadsheetApp.getUi(), props = PropertiesService.getScriptProperties();
+  const r = ui.prompt('Код доступа к телефонам',
+    'Придумайте код от ' + KEY_MIN + ' символов и передайте его тем, кто перезванивает гостям. Пустое поле — закрыть доступ.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const code = r.getResponseText().trim();
+  if (!code) { props.deleteProperty(KEY_PROP); ui.alert('Доступ к телефонам закрыт.'); return; }
+  if (code.length < KEY_MIN) { ui.alert('Код слишком короткий: нужно не меньше ' + KEY_MIN + ' символов. Старый код не изменился.'); return; }
+  props.setProperty(KEY_PROP, code);
+  ui.alert('Код сохранён. Введите его в дашборде: «Показать номер».');
+}
+
+// ответ: { ok: true, phones: { id отзыва: телефон } } или { ok: false, error: nokey | key | locked }
+function phones_(code) {
+  const cache = CacheService.getScriptCache(), fails = Number(cache.get('fails')) || 0;
+  if (fails >= TRIES) return { ok: false, error: 'locked' };   // защита от подбора: пауза 15 минут
+  const want = PropertiesService.getScriptProperties().getProperty(KEY_PROP);
+  if (!want) return { ok: false, error: 'nokey' };
+  if (String(code || '').trim() !== want) {
+    cache.put('fails', String(fails + 1), LOCK_SEC);
+    Utilities.sleep(700);
+    return { ok: false, error: 'key' };
+  }
+  const sh = sheet_(), n = sh.getLastRow(), phones = {};
+  if (n > 1) {
+    const cnt = Math.min(500, n - 1);
+    sh.getRange(n - cnt + 1, 1, cnt, HEAD.length).getValues().forEach(x => {
+      if (x[COL.id - 1] && x[COL.phone - 1]) phones[String(x[COL.id - 1])] = String(x[COL.phone - 1]);
+    });
+  }
+  return { ok: true, phones };
+}
+
 // Страница присылает оценку сразу после касания смайла, затем уточнения с тем же id
 function doPost(e) {
+  const d = JSON.parse(e.postData.contents);
+  if (d.action === 'phones') return out_(phones_(d.key));
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const d = JSON.parse(e.postData.contents);
     const id = String(d.id || '').slice(0, 40);
     if (!id || !d.station || !ZONE[d.zone]) return out_({ ok: false });
     const sh = sheet_();
@@ -74,7 +118,7 @@ function doPost(e) {
   }
 }
 
-// Страница результатов (#results) читает последние 500 отзывов. Телефоны сюда НЕ отдаются.
+// Страница результатов (#results) читает последние 500 отзывов. Телефоны сюда НЕ отдаются (см. phones_).
 function doGet() {
   const sh = sheet_();
   const n = sh.getLastRow();

@@ -12,6 +12,7 @@ import { Icon } from '../ui/Icon.jsx';
 import { Button, Segmented, spring, softSpring } from '../ui/kit.jsx';
 import { Select } from '../ui/Select.jsx';
 import { PhoneField } from '../ui/PhoneField.jsx';
+import { ContactButton } from '../components/ContactButton.jsx';
 import { fullPhone, phoneOk } from '../lib/phone.js';
 
 // АЗС — из того же data/stations.js, что и дашборд; плюс отели Keruen Inn (коды как в дашборде)
@@ -234,7 +235,8 @@ function Results({ lang, setLang }) {
             <div className="rv" key={r.id}><Face r={r.rating} size={36} />
               <div className="rv-b"><b>{r.station} · {t('z.' + r.zone)}</b> {r.rating <= 2 && <span className={'pill ' + (r.status === 'new' ? 'p-r' : 'p-g')}>{r.status === 'new' ? '1–2' : t('done')}</span>}
                 <div className="small gp-muted">{new Date(r.t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · {ago(Date.now() - r.t, lang)} {t('ago')} · {(t('src') || {})[r.src] || r.src} · {r.lang || ''}</div>
-                <div className="small">{(r.chips || []).map(k => chipName(r.zone, k, lang)).join(', ') || <span className="gp-muted">{t('noReasons')}</span>}{r.comment ? ' · «' + r.comment + '»' : ''}</div></div>
+                <div className="small">{(r.chips || []).map(k => chipName(r.zone, k, lang)).join(', ') || <span className="gp-muted">{t('noReasons')}</span>}{r.comment ? ' · «' + r.comment + '»' : ''}</div>
+                {r.hasContact && <div className="rv-contact"><ContactButton id={r.id} lang={lang} /></div>}</div>
             </div>))}</div> : <div className="empty">{t('empty')}</div>}
         </div>
       </>}

@@ -8,6 +8,7 @@ import { openGuest } from '../lib/nav.js';
 import { Face } from '../ui/Face.jsx';
 import { Button, Pill, Dot, Card, Num } from '../ui/kit.jsx';
 import { Spark, StatusPill, TagPill } from './common.jsx';
+import { ContactButton } from './ContactButton.jsx';
 
 export const KkMark = ({ s }) => S.lang === 'kk' && s.kkCheck ? <span className="kkchk" title={t('addr.kkCheckTitle')}>{t('addr.kkCheck')}</span> : null;
 
@@ -56,7 +57,8 @@ export function StationBody({ s, inline }) {
           <div className="rv" key={r.id}>
             <Face r={r.r} size={30} />
             <div className="rv-b"><b>{zn(r.z.k, 'short')}</b> <span className="muted small">· {dstr(r.t)}, {tstr(r.t)} · {r.ch.toUpperCase()}</span>
-              <div className="small">{[r.chips.map(c => chip(c)).join(', '), r.comment && '«' + cmtText(r.comment) + '»'].filter(Boolean).join(' · ')}</div></div>
+              <div className="small">{[r.chips.map(c => chip(c)).join(', '), r.comment && '«' + cmtText(r.comment) + '»'].filter(Boolean).join(' · ')}</div>
+              {r.hasContact && <div className="rv-contact"><ContactButton id={r.rid} lang={S.lang} /></div>}</div>
             {r.live && <Pill tone="g">{t('lv.tag1')}</Pill>}{r.r <= 2 && <StatusPill r={r} />}
           </div>))}</div> : <div className="muted">{t('st.none')}</div>}
       </Card>

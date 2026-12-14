@@ -28,7 +28,7 @@ export function LiveCard() {
           <AnimatePresence initial={false}>
             {list.slice(0, SHOW).map(r => {
               // текст комментария на первый экран не выводим: написать может кто угодно; он есть в алерте и карточке АЗС
-              const what = [r.chips.map(c => chip(c)).join(', '), r.comment && t('lv.cmt')].filter(Boolean).join(' · ');
+              const what = [r.chips.map(c => chip(c)).join(', '), r.comment && t('lv.cmt'), r.hasContact && t('lv.phone')].filter(Boolean).join(' · ');
               return (
                 <motion.button key={r.id} layout type="button" className="live-i" onClick={() => openStation(r.z.st)}
                   initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={softSpring}>

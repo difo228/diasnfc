@@ -12,8 +12,10 @@ import { Dialog } from '../ui/Overlay.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { Face } from '../ui/Face.jsx';
 import { StatusPill } from '../components/common.jsx';
+import { ContactButton } from '../components/ContactButton.jsx';
 
 function AlertRow({ r, onSolve }) {
+  const S = useStore();
   const s = r.z.st, age = now() - r.t, late = r.status !== 'done' && age > 2 * H;
   return (
     <motion.div layout className={'al' + (late ? ' late' : '')} id={'al-' + r.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40, transition: { duration: .2 } }} transition={softSpring}>
@@ -30,6 +32,7 @@ function AlertRow({ r, onSolve }) {
         {r.status === 'done'
           ? !r.live && <Pill tone="g">{t('al.solvedIn', { d: dur((r.doneAt || r.t) - r.t) })}</Pill>
           : <span className={'timer ' + (late ? 't-bad' : age > H ? 't-warn' : 't-good')}><Icon name="timer" size={14} stroke={2} />{dur(age)}</span>}
+        {r.hasContact && <ContactButton id={r.rid} lang={S.lang} />}
         {r.live && <span className="al-live">{t('lv.where')}<InfoTip>{t('lv.status')}</InfoTip></span>}
         {!r.live && r.status === 'new' && <Button size="sm" onClick={() => takeAlert(r.id)}>{t('al.take')}</Button>}
         {!r.live && r.status !== 'done' && <Button size="sm" variant="green" onClick={() => onSolve(r.id)}>{t('al.solve')}</Button>}
@@ -67,7 +70,7 @@ export default function Alerts() {
   useEffect(() => { const i = setInterval(() => tick(x => x + 1), 30000); return () => clearInterval(i) }, []);   // таймеры
   const all = FEED.filter(r => r.r <= 2 && inScope(r.z.st));
   const list = all.filter(r => AF === 'open' ? r.status !== 'done' : AF === 'late' ? (r.status !== 'done' && now() - r.t > 2 * H) : AF === 'done' ? r.status === 'done' : true)
-    .sort((a, b) => AF === 'done' ? (b.doneAt || b.t) - (a.doneAt || a.t) : (!!b.live - !!a.live) || a.t - b.t);   // реальные — первыми
+    .sort((a, b) => AF === 'done' ? (b.doneAt || b.t) - (a.doneAt || a.t) : (!!b.hasContact - !!a.hasContact) || (!!b.live - !!a.live) || a.t - b.t);   // сначала просьбы перезвонить, затем реальные
   const cnt = { open: all.filter(r => r.status !== 'done').length, late: all.filter(r => r.status !== 'done' && now() - r.t > 2 * H).length, done: all.filter(r => r.status === 'done').length };
   const inc = INCIDENTS.filter(i => inScope(i.z.st));
   const sr = solve && findRev(solve);
