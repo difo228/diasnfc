@@ -65,8 +65,8 @@ export default function Analytics() {
           {Object.entries(ct).map(([k, v]) => { const tt = v.nfc + v.qr; return tt ? <HBar key={k} label={zn(k, 'n')} value={v.nfc / tt * 100} color="var(--blue)" right={t('an.nfcShare', { p: pct(v.nfc / tt) })} /> : null })}
         </Card>
         <Card title={t('an.ab')} info={<><p>{t('an.abSub')}</p><p>{t('an.abNote')}</p></>}>
-          <HBar className="wrap" label={t('an.abA')} value={100} color="var(--blue)" right={f2(.34)} />
-          <HBar className="wrap" label={t('an.abB')} value={56} right={f2(.19)} />
+          <HBar label={t('an.abA')} value={100} color="var(--blue)" right={f2(.34)} />
+          <HBar label={t('an.abB')} value={56} right={f2(.19)} />
         </Card>
         <Card title={t('an.ms')} info={t('an.ms.note')}>
           <div className="tw"><table className="cmp">

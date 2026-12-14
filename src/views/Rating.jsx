@@ -76,7 +76,7 @@ export default function Rating() {
   const srcSub = { ms: t('rt.srcMs', { p: INS.ms.rating.period, n: pool.length }), cp: t('rt.srcCp', { a: mName(cp.period.from), b: mName(cp.period.to), n: fmt(cp.total) }), nfc: t('rt.srcNfc') }[key];
   const Li = ({ r }) => (
     <li><button type="button" className="li" disabled={!r.s} onClick={() => r.s && openStation(r.s)}>
-      <b>{r.num}</b><span className="muted">{r.city}</span><span className="sp" />
+      <span className="li-t"><b>{r.num}</b><small>{r.city}</small></span>
       <span className={key === 'cp' ? '' : scoreCls(r[key])}>{key === 'cp' ? t('rt.cnt', { n: r.cp }) : pc1(r[key])}</span>
     </button></li>
   );

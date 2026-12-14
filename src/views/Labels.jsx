@@ -82,7 +82,7 @@ export default function Labels() {
         <div className="tw"><table>
           <thead><tr><th>{t('th.obj')}</th><th>{t('th.zone')}</th><th>UID</th><th className="n">{t('lb.th.inst')}</th><th className="n">{t('lb.th.rev7')}</th><th>{t('th.status')}</th></tr></thead>
           <tbody>{[...prob, ...sample.filter(z => !prob.includes(z))].slice(0, 16).map(z => (
-            <tr key={z.id} className="click" onClick={() => openStation(z.st)}><td className="nowrap"><b>{z.st.num}</b> <span className="muted">{loc(z.st.city)}</span></td><td><span className="z-n"><Icon name={z.k} />{zn(z.k, 'short')}</span></td><td><code>{z.uid}</code></td><td className="n">{z.installed.split('-').reverse().join('.')}</td><td className="n">{zAgg(z, 7).n}</td><td><TagPill z={z} /></td></tr>
+            <tr key={z.id} className="click" onClick={() => openStation(z.st)}><td><b className="nowrap">{z.st.num}</b> <span className="muted">{loc(z.st.city)}</span></td><td><span className="z-n"><Icon name={z.k} />{zn(z.k, 'short')}</span></td><td><code>{z.uid}</code></td><td className="n">{z.installed.split('-').reverse().join('.')}</td><td className="n">{zAgg(z, 7).n}</td><td><TagPill z={z} /></td></tr>
           ))}</tbody>
         </table></div>
       </Card>

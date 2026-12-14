@@ -53,7 +53,7 @@ function WorstZones({ ss }) {
         <thead><tr><th>{t('th.objZone')}</th><th className="n">{t('th.score')}</th><th className="n">{t('th.revs')}</th><th className="n">{t('th.low')}</th><th>{t('th.mainReason')}</th></tr></thead>
         <tbody>{list.slice(0, 10).map(x => {
           const tc = topChip(Object.fromEntries(Object.entries(x.z.chips7).filter(([c]) => ZT[x.z.k].low.includes(c))));
-          return <tr key={x.z.id} className="click" onClick={() => openStation(x.z.st)}><td className="nowrap"><b>{x.z.st.num} · {zn(x.z.k, 'short')}</b> <span className="muted">{loc(x.z.st.city)}</span></td><td className="n"><Score v={x.a.avg} /></td><td className="n">{x.a.n}</td><td className="n">{pct(x.a.low / x.a.n)}</td><td>{tc ? chip(tc.k) : '—'}</td></tr>;
+          return <tr key={x.z.id} className="click" onClick={() => openStation(x.z.st)}><td><b className="nowrap">{x.z.st.num} · {zn(x.z.k, 'short')}</b> <span className="muted">{loc(x.z.st.city)}</span></td><td className="n"><Score v={x.a.avg} /></td><td className="n">{x.a.n}</td><td className="n">{pct(x.a.low / x.a.n)}</td><td>{tc ? chip(tc.k) : '—'}</td></tr>;
         })}</tbody>
       </table></div>
     </Card>

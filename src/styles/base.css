@@ -71,7 +71,7 @@ img { max-width: 100% }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)) } .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)) }
 .stack { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) }
 .mt { margin-top: 12px } .mt-l { margin-top: 16px } .mb { margin-bottom: 12px } .mb-l { margin-bottom: 16px }
-@media (max-width: 1100px) { .g2, .g3 { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 1279px) { .g2, .g3 { grid-template-columns: minmax(0, 1fr) } }
 .skip { position: fixed; left: 12px; top: -64px; z-index: 100; background: var(--btn); color: #fff; padding: 12px 16px; border-radius: 8px }
 .skip:focus { top: 12px }
 
@@ -244,9 +244,9 @@ button.sel-sm { height: 32px; font-size: 13px }
 .scale { display: inline-flex; gap: 2px; flex: none }
 .scale i { width: 8px; height: 4px; border-radius: 1px; background: linear-gradient(90deg, var(--c) var(--f), var(--fill3) var(--f)) }
 .score { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; white-space: nowrap }
-.hbar { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(48px, 1fr) auto; gap: 12px; align-items: center; min-height: 32px; width: 100%; text-align: left }
+.hbar { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(48px, 1fr) auto; gap: 12px; align-items: center; min-height: 32px; padding: 4px 0; width: 100%; text-align: left }
 .hbar-btn:hover .hbar-l { color: var(--link) }
-.hbar-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.hbar-l { min-width: 0; line-height: 20px; overflow-wrap: anywhere }
 .hbar-r { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; min-width: 40px }
 .bar { height: 4px; border-radius: 2px; background: var(--fill); overflow: hidden; display: flex }
 .bar i { display: block; height: 100%; border-radius: 2px; transform-origin: 0 50%; animation: barIn .24s var(--ease) }
@@ -276,7 +276,11 @@ th:first-child, td:first-child { padding-left: 0 } th:last-child, td:last-child 
 th.n, td.n { text-align: right; white-space: nowrap }
 tr.click { cursor: pointer } tr.click td { transition: background-color .16s var(--ease) } tr.click:hover td { background: var(--fill) }
 .th-sort { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit } .th-sort:hover, .th-sort.on { color: var(--ink) } .th-sort.on { font-weight: 500 }
-.st-n { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap }
+.st-n { display: flex; align-items: center; gap: 0 8px; flex-wrap: wrap } .st-n > * { white-space: nowrap }
+/* на средних экранах таблицы ужимаются, а не прокручиваются */
+@media (max-width: 1440px) { th, td { padding-left: 8px; padding-right: 8px } }
+@media (max-width: 1279px) { th, th.n { white-space: normal; vertical-align: bottom } td.n .t-sub { white-space: normal } td code { font-size: 12px; letter-spacing: 0 } }
+@media (min-width: 900px) and (max-width: 1100px) { th, td { padding-left: 4px; padding-right: 4px } td { padding-top: 8px; padding-bottom: 8px } }
 .t-sub { display: block; font-size: 13px; line-height: 16px; color: var(--gray); font-weight: 400 }
 tr.total td { border-top: 1px solid var(--sep2) } tr.total b { font-weight: 600 }
 .cmp td { vertical-align: top } .cmp td:first-child { color: var(--gray); width: 24% } .cmp td b { font-weight: 500 }
