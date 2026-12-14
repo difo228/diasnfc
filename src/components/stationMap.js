@@ -108,7 +108,7 @@ export function create(el, opts) {
     showCoverageOnHover: false, spiderfyOnMaxZoom: true, zoomToBoundsOnClick: true, animate: !RM,
     disableClusteringAtZoom: (CFG.cluster && CFG.cluster.disableAtZoom) || 13,
     maxClusterRadius: z => z <= 5 ? 72 : z <= 8 ? 56 : 44,
-    spiderLegPolylineOptions: { weight: 1.5, color: '#8E8E93', opacity: 0.6 },
+    spiderLegPolylineOptions: { weight: 1.5, color: '#8C9297', opacity: 0.6 },
     iconCreateFunction: clusterIcon
   });
   map.addLayer(group);
@@ -155,7 +155,7 @@ export function create(el, opts) {
     if (!pts.length) return;
     const o = { padding: opts.compact ? [24, 24] : [48, 48], maxZoom: pts.length === 1 ? 14 : 12 };
     if (RM || instant) map.fitBounds(L.latLngBounds(pts), Object.assign(o, { animate: false }));
-    else map.flyToBounds(L.latLngBounds(pts), Object.assign(o, { duration: 0.8 }));
+    else map.flyToBounds(L.latLngBounds(pts), Object.assign(o, { duration: 0.5 }));
   }
 
   let selMarker = null, selVisible = false;
@@ -177,7 +177,7 @@ export function create(el, opts) {
     let ll = L.latLng(s.lat, s.lng);
     const inset = opts.bottomInset();
     if (inset) ll = map.unproject(map.project(ll, z).add([0, inset / 2]), z);
-    if (RM) map.setView(ll, z, { animate: false }); else map.flyTo(ll, z, { duration: 0.9, easeLinearity: 0.2 });
+    if (RM) map.setView(ll, z, { animate: false }); else map.flyTo(ll, z, { duration: 0.5 });
   }
   function select(s, o) {
     o = o || {};
@@ -214,7 +214,7 @@ export function create(el, opts) {
   function showNear(stations) {
     const b = L.latLngBounds([user, ...stations.filter(hasXY).map(s => [s.lat, s.lng])]);
     const o = { padding: [60, 60], maxZoom: 14, paddingBottomRight: [60, 60 + opts.bottomInset()] };
-    if (RM) map.fitBounds(b, Object.assign(o, { animate: false })); else map.flyToBounds(b, Object.assign(o, { duration: 1 }));
+    if (RM) map.fitBounds(b, Object.assign(o, { animate: false })); else map.flyToBounds(b, Object.assign(o, { duration: 0.5 }));
   }
   function drawLine() {
     if (line) { map.removeLayer(line); line = null }

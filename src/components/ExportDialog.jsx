@@ -9,8 +9,9 @@ import { brandName, BrandLogo } from '../lib/brands.jsx';
 import { build, model, download, SHEETS, months, pageFilters, scopeTxt, X } from '../lib/exportCore.js';
 import { Dialog } from '../ui/Overlay.jsx';
 import { Select } from '../ui/Select.jsx';
-import { Button, IconButton, Switch, spring } from '../ui/kit.jsx';
+import { Button, IconButton, Switch } from '../ui/kit.jsx';
 import { Icon } from '../ui/Icon.jsx';
+import { fast } from '../ui/motion.js';
 
 export function ExportDialog() {
   const st = useStore();
@@ -39,7 +40,7 @@ export function ExportDialog() {
   }, [f, st.lang, st.role]);
   const run = async () => {
     if (busy) return; setBusy(true); setErr('');
-    try { const r = await build(f.cat, opts); setRes(r); download(r); toast(X('toast', { f: r.file }), '✓') }
+    try { const r = await build(f.cat, opts); setRes(r); download(r); toast(X('toast', { f: r.file })) }
     catch (e) { console.error(e); setErr(X('err', { m: e.message || String(e) })) }
     finally { setBusy(false) }
   };
@@ -53,22 +54,20 @@ export function ExportDialog() {
       {f && (
         <div className="xl">
           <div className="xl-h">
-            <span className="xl-ic"><Icon name="excel" size={22} /></span>
             <div style={{ flex: 1, minWidth: 0 }}><h2>{X('title')}</h2><div className="small muted">{X('lead')}</div></div>
-            <IconButton icon="close" label={X('close')} size={15} onClick={close} />
+            <IconButton icon="close" label={X('close')} onClick={close} />
           </div>
           <AnimatePresence mode="wait" initial={false}>
             {!res ? (
-              <motion.div key="form" className="xl-b" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={spring}>
-                <div className="field-l" style={{ marginBottom: 8 }}>{X('what')}</div>
+              <motion.div key="form" className="xl-b" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={fast}>
+                <div className="field-l mb">{X('what')}</div>
                 <div className="xl-cats" role="radiogroup">
                   {cats.map(([k, l, s, ic]) => (
-                    <motion.button key={k} type="button" role="radio" aria-checked={f.cat === k} whileTap={{ scale: .97 }} transition={spring}
+                    <button key={k} type="button" role="radio" aria-checked={f.cat === k}
                       className={'xl-cat' + (f.cat === k ? ' on' : '')} onClick={() => up({ cat: k })}>
-                      <span className="xl-cat-ic"><Icon name={ic} size={18} /></span>
+                      <Icon name={ic} />
                       <span className="xl-cat-t"><b>{l}</b><small>{s}</small></span>
-                      <span className="xl-radio">{f.cat === k && <motion.span layoutId="xl-r" className="xl-radio-dot" transition={spring} />}</span>
-                    </motion.button>
+                    </button>
                   ))}
                 </div>
                 <div className="xl-grid">
@@ -77,7 +76,7 @@ export function ExportDialog() {
                   <label className="field"><span className="field-l">{X('f.fil')}</span>
                     <Select value={String(f.fil)} onChange={v => up({ fil: v })} label={X('f.fil')} options={[{ value: 'all', label: X('all.fil') }, ...Object.values(FIL).sort((a, b) => a.id - b.id).map(b => ({ value: String(b.id), label: loc(b.code) + ' · ' + loc(b.cities), short: loc(b.code) + ' · ' + loc(b.cities) }))]} /></label>
                   <label className="field"><span className="field-l">{X('f.sev')}</span>
-                    <Select value={f.sev} onChange={v => up({ sev: v })} label={X('f.sev')} options={[{ value: 'all', label: X('all.sev') }, ...['high', 'mid', 'low'].map(k => ({ value: k, label: t('pr.sev.' + k), icon: <i className="dot" style={{ background: k === 'high' ? 'var(--red)' : k === 'mid' ? 'var(--orange)' : 'var(--blue)', margin: 0 }} /> }))]} /></label>
+                    <Select value={f.sev} onChange={v => up({ sev: v })} label={X('f.sev')} options={[{ value: 'all', label: X('all.sev') }, ...['high', 'mid', 'low'].map(k => ({ value: k, label: t('pr.sev.' + k), icon: <i className="dot" style={{ background: k === 'high' ? 'var(--red)' : k === 'mid' ? 'var(--orange)' : 'var(--dot-none)', margin: 0 }} /> }))]} /></label>
                   <label className="field"><span className="field-l">{X('f.status')} <span className="pill p-x">{X('demo')}</span></span>
                     <Select value={f.status} onChange={v => up({ status: v })} label={X('f.status')} options={[{ value: 'all', label: X('all.status') }, ...['open', 'new', 'work', 'done'].map(k => ({ value: k, label: X('st.' + k) }))]} /></label>
                   <label className="field"><span className="field-l">{X('f.sort')}</span>
@@ -93,13 +92,13 @@ export function ExportDialog() {
                 <div className="xl-note">{X('scopeNote', { s: scopeTxt() })} {X('dataNote')}</div>
               </motion.div>
             ) : (
-              <motion.div key="done" className="xl-b" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={spring}>
+              <motion.div key="done" className="xl-b" initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={fast}>
                 <div className="xl-ok" role="status">
-                  <motion.span className="xl-okic" initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 14, delay: .1 }}><Icon name="check" size={24} stroke={3} /></motion.span>
+                  <Icon name="check" />
                   <div><b>{X('ready')}</b><div className="small muted">{res.file} · {fmt(res.blob.size / 1024)} {X('kb')}</div></div>
                 </div>
                 <ul className="xl-list">
-                  {res.sheets.map((s, i) => <motion.li key={s.name} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 + i * .05 }}><span>{s.name}</span><span className="muted">{s.rows != null ? X('rowsN', { n: fmt(s.rows) }) : ''}</span></motion.li>)}
+                  {res.sheets.map((s, i) => <li key={s.name}><span>{s.name}</span><span className="muted">{s.rows != null ? X('rowsN', { n: fmt(s.rows) }) : ''}</span></li>)}
                   {res.charts > 0 && <li><span>{X('charts')}</span><span className="muted">{res.charts}</span></li>}
                 </ul>
                 <div className="xl-note">{X('readyNote')}</div>

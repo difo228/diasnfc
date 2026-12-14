@@ -25,7 +25,7 @@ export function setTheme(th, save = true) {
   d.classList.add('theme-anim'); d.setAttribute('data-theme', th);
   clearTimeout(setTheme._t); setTheme._t = setTimeout(() => d.classList.remove('theme-anim'), 400);
   if (save) { try { localStorage.setItem('pr-theme', th) } catch (e) { } S.themeSaved = true }
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = th === 'dark' ? '#000000' : '#F2F2F7';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = th === 'dark' ? '#121415' : '#F3F4F4';
   set({ theme: th });
 }
 export function setLang(l) {

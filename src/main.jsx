@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/inter';
+import '@fontsource-variable/golos-text';
 import 'leaflet/dist/leaflet.css';
 import './styles/base.css';
 import './styles/sections.css';

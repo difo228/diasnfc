@@ -38,7 +38,7 @@ export function ContactButton({ id, lang = 'ru' }) {
     const d = phone.replace(/\D/g, '');
     return (
       <span className="contact">
-        <a className="btn btn-sm btn-tinted" href={'tel:+' + d} title={t.call}><Icon name="phone" size={15} /><span>{phone}</span></a>
+        <a className="btn btn-sm btn-tinted num" href={'tel:+' + d} title={t.call}><Icon name="phone" size={16} /><span>{phone}</span></a>
         <a className="btn btn-sm btn-gray" href={'https://wa.me/' + d} target="_blank" rel="noopener">WhatsApp</a>
       </span>
     );

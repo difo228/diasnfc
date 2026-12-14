@@ -4,16 +4,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import '../../data/stations.js';
 import { CONFIG } from './config.js';
-import { I, CH, ZONES, HZONES, ALLZ, ZIC, chipName } from './texts.js';
+import { I, CH, ZONES, HZONES, ALLZ, chipName } from './texts.js';
 import { BrandLogo, brandName } from '../lib/brands.jsx';
 import { QR } from '../lib/qr.jsx';
 import { Face } from '../ui/Face.jsx';
 import { Icon } from '../ui/Icon.jsx';
-import { Button, Segmented, spring, softSpring } from '../ui/kit.jsx';
+import { Button, HBar, Kpi, Segmented } from '../ui/kit.jsx';
+import { Scale } from '../ui/Scale.jsx';
 import { Select } from '../ui/Select.jsx';
 import { PhoneField } from '../ui/PhoneField.jsx';
 import { ContactButton } from '../components/ContactButton.jsx';
 import { fullPhone, phoneOk } from '../lib/phone.js';
+import { fast, slow } from '../ui/motion.js';
 
 // АЗС — из того же data/stations.js, что и дашборд; плюс отели Keruen Inn (коды как в дашборде)
 const DATA = window.STATIONS_DATA || { stations: [] };
@@ -39,7 +41,7 @@ function parseRoute() {
 const baseUrl = () => CONFIG.artifactUrl || location.href.split('#')[0];
 const tagHash = (st, z, src) => st.replace('-', '').toLowerCase() + '-' + z + (src === 'qr' ? '-qr' : '');
 const fmt1 = n => n.toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const push = { initial: { x: 60, opacity: 0 }, animate: { x: 0, opacity: 1 }, exit: { x: -40, opacity: 0 }, transition: { type: 'spring', stiffness: 380, damping: 36 } };
+const push = { initial: { x: 24, opacity: 0 }, animate: { x: 0, opacity: 1 }, exit: { opacity: 0, transition: fast }, transition: slow };
 
 // ---------- сохранение отзыва: Google Apps Script (CONFIG.endpoint), записи по очереди ----------
 let chain = Promise.resolve();
@@ -61,7 +63,7 @@ function LangSwitch({ lang, setLang }) {
   return <Segmented size="sm" value={lang} onChange={setLang} label="Язык / Тіл" items={[{ value: 'kk', label: 'ҚАЗ' }, { value: 'ru', label: 'РУС' }]} />;
 }
 
-function GuestFlow({ route, lang, setLang, toast }) {
+function GuestFlow({ route, lang, setLang }) {
   const t = k => I[lang][k] ?? I.ru[k];
   const init = { station: route.station, zone: route.zone, src: route.src, step: 'rate', r: 0, chips: [], comment: '', contact: null, phone: '', consent: false, rid: null, t: 0, saveOk: null };
   const [G, setG] = useState(init);
@@ -71,7 +73,7 @@ function GuestFlow({ route, lang, setLang, toast }) {
   const okPhone = phoneOk(G.phone) && G.consent;   // G.phone — 10 цифр без «+7»
   const rate = r => {
     const tt = Date.now(), ng = { ...G, r, chips: [], comment: '', t: tt, rid: tt.toString(36) + Math.random().toString(36).slice(2, 7), step: 'chips' };
-    setG(ng); toast(t('toastSaved')); saveReview(ng, lang, false);
+    setG(ng); saveReview(ng, lang, false);
   };
   const afterChips = skip => {
     const ng = { ...G, chips: skip ? [] : G.chips, comment: skip ? '' : G.comment, step: G.r <= 2 ? 'contact' : 'thanks', contact: null };
@@ -90,35 +92,33 @@ function GuestFlow({ route, lang, setLang, toast }) {
         <span className="sp" />
         <LangSwitch lang={lang} setLang={setLang} />
       </header>
-      <div className="gp-place"><span className="gp-zic">{ZIC[z]}</span><b>{t('z.' + z)}</b> · {G.station}{s ? ' · ' + (lang === 'kk' ? s.city.kk : s.city.ru) : ''}</div>
+      <div className="gp-place">{t('z.' + z)} · {G.station}{s ? ' · ' + (lang === 'kk' ? s.city.kk : s.city.ru) : ''}</div>
       <div className="gp-stage">
         <AnimatePresence mode="popLayout" initial={false}>
           {G.step === 'rate' && (
-            <motion.div key="rate" className="gp-step" {...push}>
+            <motion.div key="rate" className="gp-step gp-rate" {...push}>
               <h1 className="gp-q">{t('q.' + z)}</h1>
               <div className="gp-faces" role="group" aria-label={t('q.' + z)}>
                 {[1, 2, 3, 4, 5].map(r => (
-                  <motion.button key={r} type="button" className={'gp-face' + (G.r === r ? ' sel' : '')} aria-label={`${r} — ${t('face')[r - 1]}`} onClick={() => rate(r)}
-                    initial={{ opacity: 0, y: 24, scale: .8 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ ...spring, delay: .05 * r }} whileTap={{ scale: .8 }}>
+                  <motion.button key={r} type="button" className="gp-face" aria-label={`${r} — ${t('face')[r - 1]}`} onClick={() => rate(r)} transition={fast} whileTap={{ scale: .97 }}>
                     <Face r={r} /><span>{t('face')[r - 1]}</span>
                   </motion.button>
                 ))}
               </div>
-              <div className="gp-hint">{t('oneTap')}</div>
+              <div className="gp-muted">{t('oneTap')}</div>
             </motion.div>
           )}
           {G.step === 'chips' && (
             <motion.div key="chips" className="gp-step" {...push}>
               <div className="gp-saved">
-                <motion.div initial={{ scale: .3, rotate: -25 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 13 }}><Face r={G.r} size={48} /></motion.div>
+                <Face r={G.r} size={48} />
                 <div><b>{t('saved')}</b><div className="gp-muted">{t('optional')}</div></div>
               </div>
               <h2 className="gp-h2">{G.r <= 3 ? t('whatWrong') : t('whatGood')}</h2>
               <div className="gp-chips">{list.map(c => {
                 const on = G.chips.includes(c[0]);
-                return <motion.button key={c[0]} type="button" whileTap={{ scale: .92 }} transition={spring} className={'gp-chip' + (on ? ' on' : '')} aria-pressed={on}
+                return <motion.button key={c[0]} type="button" whileTap={{ scale: .97 }} transition={fast} className={'gp-chip' + (on ? ' on' : '')} aria-pressed={on}
                   onClick={() => up({ chips: on ? G.chips.filter(x => x !== c[0]) : [...G.chips, c[0]] })}>
-                  <AnimatePresence initial={false}>{on && <motion.span initial={{ width: 0, opacity: 0 }} animate={{ width: 16, opacity: 1 }} exit={{ width: 0, opacity: 0 }} className="gp-chip-ic"><Icon name="check" size={14} stroke={3} /></motion.span>}</AnimatePresence>
                   {lang === 'kk' ? c[2] : c[1]}
                 </motion.button>;
               })}</div>
@@ -128,13 +128,13 @@ function GuestFlow({ route, lang, setLang, toast }) {
           )}
           {G.step === 'contact' && (
             <motion.div key="contact" className="gp-step" {...push}>
-              <h1 className="gp-q" style={{ fontSize: 26 }}>{t('contactQ')}</h1>
+              <h1 className="gp-q">{t('contactQ')}</h1>
               {G.contact ? <>
                 <PhoneField className="gp-in" label={t('phoneLbl')} value={G.phone} onChange={phone => up({ phone })} autoFocus />
-                <label className="gp-check-row"><button type="button" role="checkbox" aria-checked={G.consent} className={'gp-check' + (G.consent ? ' on' : '')} onClick={() => up({ consent: !G.consent })}>{G.consent && <Icon name="check" size={14} stroke={3} />}</button><span>{t('consent')}</span></label>
+                <label className="gp-check-row"><button type="button" role="checkbox" aria-checked={G.consent} className={'gp-check' + (G.consent ? ' on' : '')} onClick={() => up({ consent: !G.consent })}>{G.consent && <Icon name="check" size={16} />}</button><span>{t('consent')}</span></label>
                 <div className="gp-btns"><Button size="lg" disabled={!okPhone} onClick={() => finish(true)}>{t('send')}</Button><Button size="lg" variant="gray" onClick={() => finish(false)}>{t('noThanks')}</Button></div>
               </> : <>
-                <div className="gp-muted" style={{ fontSize: 16 }}>{t('phoneOnly')}</div>
+                <div className="gp-muted">{t('phoneOnly')}</div>
                 <div className="gp-btns"><Button size="lg" onClick={() => up({ contact: true })}>{t('yes')}</Button><Button size="lg" variant="gray" onClick={() => finish(false)}>{t('noThanks')}</Button></div>
               </>}
             </motion.div>
@@ -142,10 +142,10 @@ function GuestFlow({ route, lang, setLang, toast }) {
           {G.step === 'thanks' && (
             <motion.div key="thanks" className="gp-step" {...push}>
               <div className="gp-thanks">
-                <motion.div className="gp-thx-ic" initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 11, delay: .1 }}>🙏</motion.div>
-                <h1 className="gp-q" style={{ margin: 0 }}>{t('thanks')}</h1>
+                <span className="gp-ok"><Icon name="check" size={24} /></span>
+                <h1 className="gp-q">{t('thanks')}</h1>
                 <div className="gp-muted">{t('seen')}</div>
-                {G.r <= 2 && G.contact && G.phone && <span className="pill p-b">{t('callback')}</span>}
+                {G.r <= 2 && G.contact && G.phone && <div>{t('callback')}</div>}
               </div>
               <div className="gp-btns"><Button size="lg" variant="gray" onClick={() => setG(init)}>{t('again')}</Button></div>
               {G.saveOk === false && <div className="gp-note">{t('notSaved')}</div>}
@@ -175,23 +175,23 @@ function Tags({ lang, setLang, toast }) {
   return (
     <div className="gp-wide">
       <Nav cur="tags" lang={lang} setLang={setLang} t={t} />
-      <div><h1 className="large-title">{t('tagsH')}</h1><p className="gp-muted" style={{ marginTop: 6, maxWidth: '62ch' }}>{t('tagsSub')}</p></div>
+      <div><h1 className="large-title">{t('tagsH')}</h1><p className="gp-muted gp-lead">{t('tagsSub')}</p></div>
       <div className="row"><span className="field-l">{t('station')}</span><Select value={s.num} onChange={v => { setSt(v); try { localStorage.setItem('g-tag-st', v) } catch (_) { } }} options={opts} label={t('station')} searchable menuWidth={340} /></div>
       {!CONFIG.artifactUrl && <div className="small gp-muted">{t('noUrl')}</div>}
-      <motion.div className="gp-grid" key={s.num} initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: .06 } } }}>
+      <div className="gp-grid">
         {zonesOf(s.num).map(z => {
           const u = baseUrl() + '#' + tagHash(s.num, z), uq = baseUrl() + '#' + tagHash(s.num, z, 'qr');
           return (
-            <motion.div key={z} className="card gp-tag" variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: softSpring } }}>
-              <div className="row"><span className="gp-tag-ic">{ZIC[z]}</span><h2>{t('z.' + z)}</h2></div>
+            <div key={z} className="card gp-tag">
+              <h2 className="i-t"><Icon name={z} />{t('z.' + z)}</h2>
               <div className="gp-url">{u}</div>
-              <div className="row"><Button size="sm" icon="copy" onClick={e => copy(u, e.currentTarget.closest('.gp-tag').querySelector('.gp-url'))}>{t('copy')}</Button><a className="btn btn-gray btn-sm" href={u} target="_blank" rel="noopener"><Icon name="external" size={15} /> {t('open')}</a></div>
+              <div className="row"><Button size="sm" variant="tinted" onClick={e => copy(u, e.currentTarget.closest('.gp-tag').querySelector('.gp-url'))}>{t('copy')}</Button><a className="btn btn-gray btn-sm" href={u} target="_blank" rel="noopener">{t('open')}</a></div>
               <div className="gp-qr"><QR text={uq} size={140} pad={1} /></div>
-              <div className="small gp-muted" style={{ textAlign: 'center' }}>{t('qrLink')}</div>
-            </motion.div>
+              <div className="small gp-muted gp-c">{t('qrLink')}</div>
+            </div>
           );
         })}
-      </motion.div>
+      </div>
       <div className="card"><h2>{t('howH')}</h2><ol className="gp-steps">{t('how').map((x, i) => <li key={i}>{x}</li>)}</ol></div>
     </div>
   );
@@ -213,27 +213,23 @@ function Results({ lang, setLang }) {
   const n = list.length, avg = n ? list.reduce((a, r) => a + r.rating, 0) / n : null, low = list.filter(r => r.rating <= 2), open = low.filter(r => r.status === 'new');
   const ZS = ALLZ.filter(z => ZONES.includes(z) || rev.some(r => r.zone === z));
   const byZ = ZS.map(z => { const a = rev.filter(r => r.zone === z); return { z, n: a.length, avg: a.length ? a.reduce((s, r) => s + r.rating, 0) / a.length : null } });
-  const col = v => v == null ? 'var(--fill)' : v >= 4.4 ? 'var(--green)' : v >= 4 ? 'var(--orange)' : 'var(--red)';
   return (
     <div className="gp-wide">
       <Nav cur="results" lang={lang} setLang={setLang} t={t} />
-      <div><h1 className="large-title">{t('resH')}</h1><p className="gp-muted" style={{ marginTop: 6 }}>{t('resSubSheet')}{CONFIG.sheetUrl && <> · <a href={CONFIG.sheetUrl} target="_blank" rel="noopener">{t('openSheet')}</a></>}</p></div>
-      {state === 'nodb' ? <div className="card empty">{t('noDb')}</div> : state === 'loading' ? <div className="card empty"><span className="gp-spin" />{t('loading')}</div> : <>
-        <div className="kpis" style={{ margin: 0 }}>
-          <div className="kpi"><div className="kpi-l">{t('total')}</div><div className="kpi-v">{n}</div></div>
-          <div className="kpi"><div className="kpi-l">{t('avg')}</div><div className="kpi-v" style={{ color: avg ? col(avg) : undefined }}>{avg ? fmt1(avg) : '—'}</div></div>
-          <div className="kpi"><div className="kpi-l">{t('low')}</div><div className="kpi-v">{low.length}</div></div>
-          <div className="kpi"><div className="kpi-l">{t('open1')}</div><div className={'kpi-v' + (open.length ? ' t-bad' : '')}>{open.length}</div></div>
+      <div><h1 className="large-title">{t('resH')}</h1><p className="gp-muted gp-lead">{t('resSubSheet')}{CONFIG.sheetUrl && <> · <a href={CONFIG.sheetUrl} target="_blank" rel="noopener">{t('openSheet')}</a></>}</p></div>
+      {state === 'nodb' ? <div className="card empty">{t('noDb')}</div> : state === 'loading' ? <div className="card empty"><span className="spin" /> {t('loading')}</div> : <>
+        <div className="kpis">
+          <Kpi label={t('total')} value={n} /><Kpi label={t('avg')} value={avg ? fmt1(avg) : '—'} /><Kpi label={t('low')} value={low.length} /><Kpi label={t('open1')} value={open.length} tone={open.length ? 't-bad' : ''} />
         </div>
-        <div className="card"><h2 style={{ marginBottom: 10 }}>{t('byZone')}</h2>
-          {byZ.map(x => <div key={x.z} className="hbar"><span className="hbar-l">{ZIC[x.z]} {t('z.' + x.z)}</span><div className="bar"><motion.i style={{ background: col(x.avg) }} initial={{ width: 0 }} animate={{ width: (x.avg ? (x.avg - 1) / 4 * 100 : 0) + '%' }} transition={softSpring} /></div><span className="hbar-r">{x.avg ? fmt1(x.avg) + ' ★' : '—'} · {x.n}</span></div>)}
+        <div className="card"><h2 className="mb">{t('byZone')}</h2>
+          {byZ.map(x => <HBar key={x.z} label={t('z.' + x.z)} value={x.n / Math.max(...byZ.map(y => y.n), 1) * 100} right={<span className="score">{x.n} · <b>{x.avg ? fmt1(x.avg) : '—'}</b><Scale v={x.avg} /></span>} />)}
         </div>
         <div className="card">
-          <div className="row" style={{ marginBottom: 8 }}><h2>{t('feed')}</h2><span className="sp" />
-            <Segmented size="sm" value={rz} onChange={setRz} items={[{ value: 'all', label: t('all') }, ...ZS.map(z => ({ value: z, label: ZIC[z] + ' ' + t('z.' + z) }))]} /></div>
+          <div className="row mb-l"><h2>{t('feed')}</h2><span className="sp" />
+            <Segmented size="sm" value={rz} onChange={setRz} items={[{ value: 'all', label: t('all') }, ...ZS.map(z => ({ value: z, label: t('z.' + z) }))]} /></div>
           {list.length ? <div className="rv-list">{list.slice(0, 100).map(r => (
-            <div className="rv" key={r.id}><Face r={r.rating} size={36} />
-              <div className="rv-b"><b>{r.station} · {t('z.' + r.zone)}</b> {r.rating <= 2 && <span className={'pill ' + (r.status === 'new' ? 'p-r' : 'p-g')}>{r.status === 'new' ? '1–2' : t('done')}</span>}
+            <div className="rv" key={r.id}><Face r={r.rating} size={40} />
+              <div className="rv-b"><b>{r.station} · {t('z.' + r.zone)}</b> {r.rating <= 2 && <span className={'pill ' + (r.status === 'new' ? 'p-r' : 'p-g')}>{r.status === 'new' ? t('open1') : t('done')}</span>}
                 <div className="small gp-muted">{new Date(r.t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · {ago(Date.now() - r.t, lang)} {t('ago')} · {(t('src') || {})[r.src] || r.src} · {r.lang || ''}</div>
                 <div className="small">{(r.chips || []).map(k => chipName(r.zone, k, lang)).join(', ') || <span className="gp-muted">{t('noReasons')}</span>}{r.comment ? ' · «' + r.comment + '»' : ''}</div>
                 {r.hasContact && <div className="rv-contact"><ContactButton id={r.id} lang={lang} /></div>}</div>
@@ -260,12 +256,12 @@ export default function GuestApp() {
   const t = k => I[lang][k] ?? I.ru[k];
   return (
     <>
-      {route.view === 'guest' ? <GuestFlow route={route} lang={lang} setLang={setLang} toast={toast} />
+      {route.view === 'guest' ? <GuestFlow route={route} lang={lang} setLang={setLang} />
         : route.view === 'tags' ? <Tags lang={lang} setLang={setLang} toast={toast} />
           : route.view === 'results' ? <Results lang={lang} setLang={setLang} />
-            : <div className="gp"><div className="card empty" style={{ marginTop: 40 }}>{t('nostation')}</div></div>}
+            : <div className="gp"><div className="card empty mt-l">{t('nostation')}</div></div>}
       <div className="toast-host" role="status" aria-live="polite">
-        <AnimatePresence>{toastMsg && <motion.div key={toastMsg.id} className="toast" initial={{ y: -40, scale: .6, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: -30, scale: .7, opacity: 0 }} transition={{ type: 'spring', damping: 24, stiffness: 380 }}><span className="toast-ic">✓</span><span>{toastMsg.x}</span></motion.div>}</AnimatePresence>
+        <AnimatePresence>{toastMsg && <motion.div key={toastMsg.id} className="toast" initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={slow}>{toastMsg.x}</motion.div>}</AnimatePresence>
       </div>
     </>
   );

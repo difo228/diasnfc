@@ -2,18 +2,20 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore, toast } from '../lib/store.js';
 import { t, loc } from '../lib/i18n.jsx';
-import { fmt, f1, f2, stColor, stText } from '../lib/format.js';
+import { fmt, f1, f2, stText } from '../lib/format.js';
 import { MAP_CONFIG } from '../lib/data.js';
-import { ST, FIL, ZT, zn, sAgg, zAgg, openAlerts } from '../lib/model.js';
+import { ST, FIL, zn, sAgg, zAgg, openAlerts } from '../lib/model.js';
 import { BrandLogo, brandName } from '../lib/brands.jsx';
 import { openGuest, openStation } from '../lib/nav.js';
 import { LIVE } from '../lib/live.js';
-import { create, hasXY, distKm, title, stKey } from '../components/stationMap.js';
-import { SearchField, ToggleChip, Button, IconButton, spring } from '../ui/kit.jsx';
+import { create, hasXY, distKm, title } from '../components/stationMap.js';
+import { SearchField, ToggleChip, Button, IconButton, PageHead } from '../ui/kit.jsx';
 import { Select } from '../ui/Select.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { useMedia } from '../ui/Overlay.jsx';
 import { KkMark } from '../components/StationSheet.jsx';
+import { Score } from '../components/common.jsx';
+import { fast, slow } from '../ui/motion.js';
 
 const mapStations = () => ST.filter(s => !s.hotel);
 const routeUrl = (s, p) => { const R = MAP_CONFIG.route || {}; return ((R.urls || {})[p || R.provider] || '').replace(/\{lat\}/g, s.lat).replace(/\{lng\}/g, s.lng) };
@@ -59,8 +61,8 @@ export default function MapView() {
   const pick = s => sm.current.select(s, { from: 'list' });
   const close = () => { const s = sel; setSel(null); sm.current.select(null, { notify: false }); requestAnimationFrame(() => { const r = document.querySelector(`[data-sid="${s && s.id}"]`); if (r) { r.focus({ preventScroll: true }); r.scrollIntoView({ block: 'nearest' }) } }) };
   function locate() {
-    if (!navigator.geolocation) { toast(t('map.geo.unsupported'), '📍'); return }
-    setBusy(true); toast(t('map.locating'), '📍');
+    if (!navigator.geolocation) { toast(t('map.geo.unsupported')); return }
+    setBusy(true); toast(t('map.locating'));
     navigator.geolocation.getCurrentPosition(p => {
       setBusy(false);
       const u = [p.coords.latitude, p.coords.longitude]; setUser(u);
@@ -69,8 +71,8 @@ export default function MapView() {
       setNear(nr.map(x => x.s.id)); sm.current.setNear(nr.map(x => x.s.id));
       if (!nr.length) return;
       setSel(nr[0].s); setSheet('open'); sm.current.select(nr[0].s, { fly: false, notify: false }); sm.current.showNear(nr.map(x => x.s));
-      toast(t('map.nearToast', { d: fmtDist(nr[0].d) }), '📍');
-    }, e => { setBusy(false); toast(e.code === 1 ? t('map.geo.denied') : t('map.geo.fail'), '⚠️') }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+      toast(t('map.nearToast', { d: fmtDist(nr[0].d) }));
+    }, e => { setBusy(false); toast(e.code === 1 ? t('map.geo.denied') : t('map.geo.fail')) }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   }
   const reset = () => { setQ(''); setFil(''); setSvc({ shop: false, cafe: false, wc: false }) };
 
@@ -78,9 +80,11 @@ export default function MapView() {
     <div className="sm-list">
       <div className="sm-tools">
         <SearchField value={q} onChange={setQ} placeholder={t('map.searchPh')} label={t('map.searchLbl')} onFocus={() => setSheet('open')} />
-        <motion.button type="button" whileTap={{ scale: .97 }} className={'sm-near-btn' + (busy ? ' busy' : '')} onClick={locate} disabled={busy}><Icon name="locate" size={17} /><span>{t('map.nearest')}</span></motion.button>
-        <div className="sm-filters">
+        <div className="sm-two">
           <Select value={fil} onChange={setFil} label={t('map.filLbl')} size="sm" searchable options={[{ value: '', label: t('map.allFil') }, ...Object.values(FIL).map(b => ({ value: String(b.id), label: loc(b.cities), desc: loc(b.code) }))]} />
+          <Button variant="gray" size="sm" icon="locate" onClick={locate} disabled={busy}>{t('map.nearest')}</Button>
+        </div>
+        <div className="sm-filters">
           {['shop', 'cafe', 'wc'].map(k => <ToggleChip key={k} on={svc[k]} onClick={() => setSvc(x => ({ ...x, [k]: !x[k] }))}>{t('map.svc.' + k)}</ToggleChip>)}
         </div>
         <div className="sm-count" role="status">{t('map.found', { n: fmt(filtered.length) })}{user ? ' · ' + t('map.byDist') : ''}</div>
@@ -90,13 +94,11 @@ export default function MapView() {
           const a = sAgg(s, 7), d = distTo(s);
           return (
             <li key={s.id}><button type="button" data-sid={s.id} className={'sm-row' + (sel === s ? ' on' : '') + (near.includes(s.id) ? ' near' : '')} onClick={() => pick(s)}>
-              <span className={'sm-ava st-' + stKey(a.avg)}><Icon name="pump" size={17} stroke={2} /></span>
               <span className="sm-row-t"><b>{title(s)}</b><small><BrandLogo brand={s.brand} size="xs" /> {loc(s.city)}{s.status !== 'open' ? ' · ' + t('stat.' + s.status) : ''}{hasXY(s) ? '' : ' · ' + t('map.noCoordsShort')}</small></span>
-              <span className="sm-row-r">{d != null && <b>{fmtDist(d)}</b>}<small className={stText(a.avg)}>{a.avg ? f2(a.avg) + ' ★' : '—'}</small></span>
-              <Icon name="chevron" size={15} className="sm-chev" />
+              <span className="sm-row-r"><Score v={a.avg} />{d != null && <small>{fmtDist(d)}</small>}</span>
             </button></li>
           );
-        }) : <li className="sm-empty">{t('map.empty')}<Button variant="tinted" size="sm" onClick={reset}>{t('map.reset')}</Button></li>}
+        }) : <li className="sm-empty">{t('map.empty')}<Button variant="gray" size="sm" onClick={reset}>{t('map.reset')}</Button></li>}
       </ul>
     </div>
   );
@@ -105,16 +107,15 @@ export default function MapView() {
     const s = sel, a7 = sAgg(s, 7), a30 = sAgg(s), al = openAlerts().filter(r => r.z.st === s).length, d = distTo(s);
     const sv = [s.market && t('map.svc.shop'), s.cafe && t('map.svc.cafe'), s.wc && t('map.svc.wc')].filter(Boolean);
     const none = <span className="muted">{t('map.noData')}</span>;
-    const Row = ({ ic, lbl, children, right }) => <li className="sm-irow"><span className="sm-iic"><Icon name={ic} size={16} /></span><div className="sm-it"><small>{lbl}</small><div>{children}</div></div>{right && <span className="sm-ir">{right}</span>}</li>;
+    const Row = ({ ic, lbl, children, right }) => <li className="sm-irow"><Icon name={ic} /><div className="sm-it"><small>{lbl}</small><div>{children}</div></div>{right && <span className="sm-ir">{right}</span>}</li>;
     const R = MAP_CONFIG.route || {}; const alt = Object.keys(R.urls || {}).filter(p => p !== R.provider);
     const nm = p => { const k = 'map.rt.' + p, v = t(k); return v === k ? (R.names || {})[p] || p : v };
     return (
       <div className="sm-card">
         <div className="sm-card-in">
           <div className="sm-ch">
-            <span className={'sm-ic st-' + stKey(a7.avg)}><Icon name="pump" size={20} stroke={2} /></span>
             <div className="sm-ct"><h2>{title(s)}</h2><div className="muted small sm-brand"><BrandLogo brand={s.brand} size="xs" /> {loc(s.city)}{s.status !== 'open' ? ' · ' + t('stat.' + s.status) : ''}</div></div>
-            <IconButton icon="close" size={14} label={t('map.close')} onClick={close} />
+            <IconButton icon="close" label={t('map.close')} onClick={close} />
           </div>
           <div className="sm-stats">
             <div><b className={stText(a7.avg)}>{a7.avg ? f2(a7.avg) : '—'}</b><span>{t('map.stat.rating')}</span></div>
@@ -131,10 +132,9 @@ export default function MapView() {
           <h3 className="sm-h3">{t('map.zones')}</h3>
           <ul className="sm-zones">{s.zones.map(z => { const x = zAgg(z), tag = t('tag.' + z.status); return (
             <li key={z.k}><button type="button" className="sm-zone" onClick={() => openGuest(s, z.k)} aria-label={t('map.zoneOpen', { z: zn(z.k, 'n') })}>
-              <span className="sm-zava" aria-hidden="true">{ZT[z.k].ic}<i style={{ background: stColor(x.avg) }} /></span>
+              <Icon name={z.k} />
               <span className="sm-row-t"><b>{zn(z.k, 'n')}</b><small>{x.n ? t('map.zoneSub', { n: x.n, tag }) : t('map.zoneNone', { tag })}</small></span>
-              <span className="sm-row-r"><b className={stText(x.avg)}>{x.avg ? f2(x.avg) : '—'}</b></span>
-              <Icon name="chevron" size={15} className="sm-chev" />
+              <Score v={x.avg} />
             </button></li>) })}</ul>
         </div>
         <div className="sm-actions">
@@ -148,18 +148,18 @@ export default function MapView() {
 
   return (
     <div className="smp">
-      <div className="ph"><div className="ph-t"><div className="eyebrow">{t('map.sub', { n: fmt(mapStations().length) })}</div><h1 className="large-title">{t('map.h1')}</h1></div></div>
+      <PageHead eyebrow={t('map.sub', { n: fmt(mapStations().length) })} title={t('map.h1')} />
       <div className="smp-shell" ref={shell}>
         <div className="smp-map" ref={host} role="region" aria-label={t('map.h1')} />
         <motion.aside ref={panel} className={'smp-panel' + (mobile ? ' mob' : '')} data-sheet={sheet}
-          animate={mobile ? { y: sheet === 'open' ? 0 : 'calc(100% - 150px)' } : { y: 0 }} transition={{ type: 'spring', damping: 34, stiffness: 340 }}>
+          animate={mobile ? { y: sheet === 'open' ? 0 : 'calc(100% - 124px)' } : { y: 0 }} transition={slow}>
           {mobile && <button type="button" className="sm-grab" aria-expanded={sheet === 'open'} aria-label={t('map.sheet')}
             onClick={() => { if (swiped.current) { swiped.current = false; return } setSheet(x => x === 'open' ? 'peek' : 'open') }}
             onPointerDown={e => { const y0 = e.clientY; swiped.current = false; const up = ev => { const dy = ev.clientY - y0; if (Math.abs(dy) > 8) { swiped.current = true; setSheet(dy < 0 ? 'open' : 'peek') } removeEventListener('pointerup', up) }; addEventListener('pointerup', up) }}><i /></button>}
           <div className="sm-views">
             <AnimatePresence mode="popLayout" initial={false}>
-              {sel ? <motion.div key={'c' + sel.id} className="sm-view" initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }} transition={spring}>{card}</motion.div>
-                : <motion.div key="list" className="sm-view" initial={{ x: -40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -40, opacity: 0 }} transition={spring}>{list}</motion.div>}
+              {sel ? <motion.div key={'c' + sel.id} className="sm-view" initial={{ x: 16, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={fast}>{card}</motion.div>
+                : <motion.div key="list" className="sm-view" initial={{ x: -16, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={fast}>{list}</motion.div>}
             </AnimatePresence>
           </div>
         </motion.aside>

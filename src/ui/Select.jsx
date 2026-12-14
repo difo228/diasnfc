@@ -3,9 +3,10 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 're
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Icon } from './Icon.jsx';
-import { SearchField, spring } from './kit.jsx';
+import { SearchField } from './kit.jsx';
 import { cx } from '../lib/cx.js';
 import { ut as t } from './text.js';
+import { fast, slow } from './motion.js';
 
 const useMobile = () => {
   const q = '(max-width: 640px)';
@@ -85,7 +86,7 @@ export function Select({ value, onChange, options, label, icon, searchable, clas
             <div key={String(o.value)} data-i={i} role="option" aria-selected={sel} aria-disabled={o.disabled || undefined}
               className={cx('menu-i', sel && 'sel', i === active && 'act', o.disabled && 'dis')}
               onPointerEnter={() => setActive(i)} onClick={() => choose(o)}>
-              <span className="menu-chk">{sel && <Icon name="check" size={16} stroke={2.4} />}</span>
+              <span className="menu-chk">{sel && <Icon name="check" size={16} />}</span>
               {o.icon && <span className="menu-ic">{o.icon}</span>}
               <span className="menu-t"><span>{o.label}</span>{o.desc && <small>{o.desc}</small>}</span>
               {o.right != null && <span className="menu-r">{o.right}</span>}
@@ -98,7 +99,7 @@ export function Select({ value, onChange, options, label, icon, searchable, clas
 
   return (
     <>
-      <motion.button ref={trig} type="button" whileTap={{ scale: .97 }} transition={spring}
+      <motion.button ref={trig} type="button" whileTap={{ scale: .97 }} transition={fast}
         className={cx('sel', 'sel-' + size, open && 'open', className)} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? id : undefined}
         aria-label={label ? `${label}: ${cur ? cur.label : ''}` : undefined}
         onClick={() => setOpen(o => !o)} onKeyDown={onKey}>
@@ -107,7 +108,7 @@ export function Select({ value, onChange, options, label, icon, searchable, clas
           {cur && cur.icon && !icon && <span className="sel-ic">{cur.icon}</span>}
           <span className="sel-v">{cur ? (cur.short || cur.label) : <span className="sel-ph">{placeholder}</span>}</span>
         </>}
-        <Icon name="updown" size={14} stroke={2.2} className="sel-chev" />
+        <Icon name="updown" size={16} className="sel-chev" />
       </motion.button>
       {createPortal(
         <AnimatePresence>
@@ -115,7 +116,7 @@ export function Select({ value, onChange, options, label, icon, searchable, clas
             <motion.div key="m" className="asheet-wrap" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <div className="asheet-bg" onClick={() => setOpen(false)} />
               <motion.div ref={list} className="asheet" role="dialog" aria-label={label} onKeyDown={onKey}
-                initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 34, stiffness: 380 }}
+                initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={slow}
                 drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .6 }}
                 onDragEnd={(e, i) => { if (i.offset.y > 90 || i.velocity.y > 600) setOpen(false) }}>
                 <div className="asheet-body menu">{label && <div className="asheet-t">{label}</div>}{menuItems}</div>
@@ -125,8 +126,8 @@ export function Select({ value, onChange, options, label, icon, searchable, clas
           ) : pos && (
             <motion.div key="d" ref={list} onKeyDown={onKey} className={cx('menu', 'menu-pop', pos.up && 'up')}
               style={{ left: pos.left, top: pos.top, bottom: pos.bottom, width: pos.width, maxHeight: pos.maxH, transformOrigin: pos.up ? 'bottom center' : 'top center' }}
-              initial={{ opacity: 0, scale: .9, y: pos.up ? 8 : -8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: .95, transition: { duration: .12 } }}
-              transition={{ type: 'spring', stiffness: 600, damping: 36 }}>
+              initial={{ opacity: 0, y: pos.up ? 4 : -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+              transition={slow}>
               {menuItems}
             </motion.div>
           ))}

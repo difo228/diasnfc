@@ -7,7 +7,7 @@ import { APP } from '../lib/data.js';
 import { ST, B522, ZT, zn, chip, cmtText, filCities, addGuestReview, finishGuestReview } from '../lib/model.js';
 import { BrandLogo, brandName } from '../lib/brands.jsx';
 import { go, openStation } from '../lib/nav.js';
-import { Card, PageHead, Segmented, Button, Hint, Warn, spring } from '../ui/kit.jsx';
+import { Card, PageHead, Segmented, Button, Hint, Warn } from '../ui/kit.jsx';
 import { Select } from '../ui/Select.jsx';
 import { PhoneField } from '../ui/PhoneField.jsx';
 import { fullPhone, phoneOk } from '../lib/phone.js';
@@ -15,11 +15,12 @@ import { Icon } from '../ui/Icon.jsx';
 import { Face } from '../ui/Face.jsx';
 import { QR } from '../lib/qr.jsx';
 import { KkMark } from '../components/StationSheet.jsx';
+import { fast, slow } from '../ui/motion.js';
 
 // ссылка в NFC-метке и QR-коде: рабочая страница гостя (js/app-config.js → guestUrl)
 export const guestLink = (num, zone, src) => (APP.guestUrl || 'https://difo228.github.io/nfc/') + '#' + String(num).replace(/[-‑]/g, '').toLowerCase() + '-' + zone + (src === 'qr' ? '-qr' : '');
 
-const push = { initial: { x: '36%', opacity: 0 }, animate: { x: 0, opacity: 1 }, exit: { x: '-24%', opacity: 0 }, transition: { type: 'spring', stiffness: 380, damping: 36 } };
+const push = { initial: { x: 24, opacity: 0 }, animate: { x: 0, opacity: 1 }, exit: { opacity: 0, transition: fast }, transition: slow };
 
 function Phone({ st, zk, ch, lang, setLang, onRev }) {
   const [step, setStep] = useState('tap');
@@ -53,13 +54,13 @@ function Phone({ st, zk, ch, lang, setLang, onRev }) {
       <div className="scr">
         <div className="island" />
         <div className="sbar"><span>{tstr(now())}</span><span className="sbar-r"><i /><i /><i /><b /></span></div>
-        {step !== 'tap' && <div className="urlb"><Icon name="lock" size={10} stroke={2.4} /> {guestLink(st.num, zk, ch).replace(/^https?:\/\//, '')}</div>}
+        {step !== 'tap' && <div className="urlb"><Icon name="lock" size={12} /> {guestLink(st.num, zk, ch).replace(/^https?:\/\//, '')}</div>}
         <div className="gs-host">
           <AnimatePresence mode="popLayout" initial={false}>
             {step === 'tap' && (
               <motion.div key="tap" className="gs tap" {...push}>
                 {ch === 'nfc' ? <>
-                  <div className="nfcwave"><Icon name="nfc" size={54} stroke={1.8} /></div>
+                  <div className="tapmark"><Icon name="nfc" size={48} /></div>
                   <b className="g-big">{t('ph.tapTitle')}</b>
                   <div className="muted small g-note">{t('ph.tapNote', { zone: zn(zk, 'short'), num: st.num })}</div>
                   <Button className="gbtn" onClick={() => setStep('rate')}>{t('ph.tapBtn')}</Button>
@@ -74,59 +75,57 @@ function Phone({ st, zk, ch, lang, setLang, onRev }) {
             {step === 'rate' && (
               <motion.div key="rate" className="gs" lang={lang} {...push}>
                 {top}
-                <div className="g-q">{zn(zk, 'q', lang)}</div>
-                <div className="faces">{[1, 2, 3, 4, 5].map(v => (
-                  <motion.button key={v} type="button" className={'face' + (r === v ? ' sel' : '')} onClick={() => rate(v)}
-                    initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: .04 * v }} whileHover={{ y: -3 }} whileTap={{ scale: .82 }}>
-                    <Face r={v} /><span>{gt('face.' + v)}</span>
-                  </motion.button>))}</div>
-                <div className="muted small g-foot">{gt('gp.oneTap')}</div>
+                <div className="g-rate">
+                  <div className="g-q">{zn(zk, 'q', lang)}</div>
+                  <div className="faces">{[1, 2, 3, 4, 5].map(v => <button key={v} type="button" className={'face' + (r === v ? ' sel' : '')} onClick={() => rate(v)}><Face r={v} /><span>{gt('face.' + v)}</span></button>)}</div>
+                  <div className="muted small">{gt('gp.oneTap')}</div>
+                </div>
               </motion.div>
             )}
             {step === 'chips' && (
               <motion.div key="chips" className="gs" lang={lang} {...push}>
                 {top}
-                <div className="g-saved"><motion.div initial={{ scale: .3, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 14 }}><Face r={r} size={40} /></motion.div><div><b>{gt('gp.saved')}</b><div className="muted small">{gt('gp.optional')}</div></div></div>
+                <div className="g-saved"><Face r={r} size={40} /><div><b>{gt('gp.saved')}</b><div className="muted small">{gt('gp.optional')}</div></div></div>
                 <b className="g-big">{r <= 3 ? gt('gp.whatWrong') : gt('gp.whatGood')}</b>
                 <div className="g-chips">{list.map(c => {
                   const on = chips.includes(c);
-                  return <motion.button key={c} type="button" whileTap={{ scale: .92 }} transition={spring} className={'g-chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setChips(a => on ? a.filter(x => x !== c) : [...a, c])}>{chip(c, lang)}</motion.button>;
+                  return <button key={c} type="button" className={'g-chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setChips(a => on ? a.filter(x => x !== c) : [...a, c])}>{chip(c, lang)}</button>;
                 })}</div>
                 <textarea className="g-in" rows="2" placeholder={gt('gp.commentPh')} aria-label={gt('gp.commentPh')} value={comment} onChange={e => setComment(e.target.value)} />
-                <motion.button type="button" whileTap={{ scale: .94 }} className={'g-chip g-photo' + (photo ? ' on' : '')} onClick={() => setPhoto(p => !p)}><Icon name="camera" size={15} /> {photo ? gt('gp.photoAdded') : gt('gp.addPhoto')}</motion.button>
+                <button type="button" className={'g-chip g-photo' + (photo ? ' on' : '')} onClick={() => setPhoto(p => !p)}><Icon name="camera" size={16} /> {photo ? gt('gp.photoAdded') : gt('gp.addPhoto')}</button>
                 <div className="g-btns"><Button className="gbtn" onClick={() => afterChips(false)}>{gt('gp.send')}</Button><Button variant="gray" className="gbtn" onClick={() => afterChips(true)}>{gt('gp.skip')}</Button></div>
               </motion.div>
             )}
             {step === 'contact' && (
               <motion.div key="contact" className="gs" lang={lang} {...push}>
                 {top}
-                <div className="g-q" style={{ fontSize: 20, marginTop: 16 }}>{gt('gp.contactQ')}</div>
+                <div className="g-q mt-l mb-l">{gt('gp.contactQ')}</div>
                 {contact ? <>
                   <PhoneField className="g-in" label={gt('gp.phoneLbl')} value={phone} onChange={setPhone} autoFocus />
-                  <label className="g-consent"><button type="button" role="checkbox" aria-checked={consent} className={'g-check' + (consent ? ' on' : '')} onClick={() => setConsent(c => !c)}>{consent && <Icon name="check" size={13} stroke={3} />}</button><span>{gt('gp.consent')}</span></label>
+                  <label className="g-consent"><button type="button" role="checkbox" aria-checked={consent} className={'g-check' + (consent ? ' on' : '')} onClick={() => setConsent(c => !c)}>{consent && <Icon name="check" size={12} />}</button><span>{gt('gp.consent')}</span></label>
                   <div className="g-btns"><Button className="gbtn" disabled={!okPhone} onClick={() => finish(true)}>{gt('gp.send')}</Button><Button variant="gray" className="gbtn" onClick={() => finish(false)}>{gt('gp.noThanks')}</Button></div>
                 </> : <>
-                  <div className="muted" style={{ marginBottom: 16 }}>{gt('gp.phoneOnly')}</div>
+                  <div className="muted">{gt('gp.phoneOnly')}</div>
                   <div className="g-btns"><Button className="gbtn" onClick={() => setContact(true)}>{gt('gp.yes')}</Button><Button variant="gray" className="gbtn" onClick={() => finish(false)}>{gt('gp.noThanks')}</Button></div>
                 </>}
               </motion.div>
             )}
             {step === 'thanks' && (
-              <motion.div key="thanks" className="gs g-thanks" lang={lang} {...push}>
+              <motion.div key="thanks" className="gs" lang={lang} {...push}>
                 {top}
                 <div className="g-thx">
-                  <motion.div className="g-thx-ic" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 12, delay: .1 }}>🙏</motion.div>
-                  <div className="g-q" style={{ margin: '10px 0 8px' }}>{gt('gp.thanks')}</div>
+                  <span className="g-ok"><Icon name="check" size={24} /></span>
+                  <div className="g-q">{gt('gp.thanks')}</div>
                   <div className="muted">{st.hotel ? gt('gp.seenHotel') : gt('gp.seenAzs')}</div>
-                  {r <= 2 && contact && phone && <div className="pill p-b" style={{ marginTop: 14 }}>{gt('gp.callback')}</div>}
-                  {(comment || chips.length > 0) && <><div className="pill p-g" style={{ marginTop: 10 }}>{gt('gp.bonus')}</div><div className="muted tiny" style={{ marginTop: 6 }}>{gt('gp.bonusNote')}</div></>}
+                  {r <= 2 && contact && phone && <div>{gt('gp.callback')}</div>}
+                  {(comment || chips.length > 0) && <div className="small"><b>{gt('gp.bonus')}</b><div className="muted">{gt('gp.bonusNote')}</div></div>}
                 </div>
                 <Button variant="gray" className="gbtn" onClick={reset}>{gt('gp.again')}</Button>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
-        <AnimatePresence>{tin > 0 && <motion.div key={tin} className="toast-in" initial={{ y: -20, opacity: 0, scale: .8 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: -20, opacity: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 26 }}>✓ <span>{gt('gp.toast')}</span></motion.div>}</AnimatePresence>
+        <AnimatePresence>{tin > 0 && <motion.div key={tin} className="toast-in" initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={slow}>{gt('gp.toast')}</motion.div>}</AnimatePresence>
         <div className="home-ind" />
       </div>
     </div>
@@ -138,14 +137,16 @@ function MgrLog({ rv }) {
   const s = rv.z.st;
   return (
     <Card title={t('g.mgrSees')}>
-      <motion.div key={rv.id + ':' + rv.chips.length + ':' + (rv.phone || '')} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap', gap: 12 }}>
-        <Face r={rv.r} size={38} />
-        <div style={{ minWidth: 0 }}><b>{brandName(s.brand)} {s.num} · {zn(rv.z.k, 'n')}</b>
-          <div className="small muted">{tstr(rv.t)} · {rv.ch.toUpperCase()} · {rv.chips.map(c => chip(c)).join(', ') || t('lg.noReasons')}{rv.comment ? ' · «' + cmtText(rv.comment) + '»' : ''}{rv.photo ? ' · 📷' : ''}{rv.phone ? ' · 📞 ' + rv.phone : ''}</div></div>
-      </motion.div>
+      <div className="rv">
+        <Face r={rv.r} size={40} />
+        <div className="rv-b"><b>{brandName(s.brand)} {s.num} · {zn(rv.z.k, 'n')}</b>
+          <div>{rv.chips.map(c => chip(c)).join(', ') || t('lg.noReasons')}{rv.comment ? '. «' + cmtText(rv.comment) + '»' : ''}</div>
+          <div className="small muted">{tstr(rv.t)} · {rv.ch.toUpperCase()}{rv.photo && <span className="i-t"> · <Icon name="camera" size={16} /></span>}</div>
+          {rv.phone && <div className="small i-t"><Icon name="phone" size={16} />{rv.phone}</div>}</div>
+      </div>
       {rv.r <= 2 ? <>
-        <Warn className="mt">🔔 {t('lg.alert', { num: s.num, fil: filCities(s.fil) })}</Warn>
-        <div className="row mt"><Button size="sm" onClick={() => go('alerts')}>{t('lg.openAlerts')}</Button><Button size="sm" variant="gray" onClick={() => openStation(s)}>{t('lg.card')}</Button></div>
+        <Warn className="mt">{t('lg.alert', { num: s.num, fil: filCities(s.fil) })}</Warn>
+        <div className="row mt"><Button size="sm" variant="tinted" onClick={() => go('alerts')}>{t('lg.openAlerts')}</Button><Button size="sm" variant="gray" onClick={() => openStation(s)}>{t('lg.card')}</Button></div>
       </> : <>
         <Hint className="mt">{t('lg.good', { zone: zn(rv.z.k, 'n') })}</Hint>
         <div className="row mt"><Button size="sm" variant="gray" onClick={() => openStation(s)}>{t('lg.card')}</Button></div>
@@ -174,14 +175,14 @@ export default function Guest() {
           <Card title={t('g.where')}>
             <div className="field"><span className="field-l">{t('g.object')}</span>
               <Select value={String(st.id)} onChange={v => { setSt(ST[+v]); setRv(null) }} options={options} label={t('g.object')} searchable menuWidth={380} /></div>
-            <div className="small muted" style={{ marginTop: 8 }}>{loc(st.addr)} <KkMark s={st} /></div>
+            <div className="small muted mt">{loc(st.addr)} <KkMark s={st} /></div>
             <div className="field mt"><span className="field-l">{t('g.zone')}</span>
-              <Segmented items={st.zones.map(z => ({ value: z.k, label: <>{ZT[z.k].ic} {zn(z.k, 'short')}</> }))} value={zone} onChange={setZk} label={t('g.zone')} /></div>
+              <Segmented items={st.zones.map(z => ({ value: z.k, label: zn(z.k, 'short') }))} value={zone} onChange={setZk} label={t('g.zone')} /></div>
             <div className="field mt"><span className="field-l">{t('g.how')}</span>
               <Segmented items={[{ value: 'nfc', label: t('g.nfc') }, { value: 'qr', label: t('g.qr') }]} value={ch} onChange={setCh} label={t('g.how')} /></div>
           </Card>
           <Card title={t('g.link')} info={t('g.linkNote')}>
-            <a href={guestLink(st.num, zone, ch)} target="_blank" rel="noopener" className="g-link"><code>{guestLink(st.num, zone, ch)}</code><Icon name="external" size={14} /></a>
+            <a href={guestLink(st.num, zone, ch)} target="_blank" rel="noopener" className="g-link"><code>{guestLink(st.num, zone, ch)}</code><Icon name="external" size={16} /></a>
           </Card>
           <MgrLog rv={rv} />
         </div>

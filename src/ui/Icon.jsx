@@ -41,12 +41,32 @@ const P = {
   refresh: <><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8" /><path d="M4 3.5V8h4.5M4 13a8 8 0 0 0 14.6 4.5L20 16" /><path d="M20 20.5V16h-4.5" /></>,
   camera: <><path d="M3.5 8.5a2 2 0 0 1 2-2h2.2l1.5-2.3h5.6l1.5 2.3h2.2a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" /><circle cx="12" cy="13" r="3.6" /></>,
   sidebar: <><rect x="3" y="4.5" width="18" height="15" rx="3" /><path d="M9 4.5v15" /></>,
-  lock: <><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></>
+  lock: <><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></>,
+  // зоны АЗС и отеля
+  kassa: <><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
+  fuel: <><path d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18" /><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5" /></>,
+  exit: <><path d="M13 4h3a2 2 0 0 1 2 2v14M2 20h3M13 20h9M10 12v.01" /><path d="M13 4.6v16.1a1 1 0 0 1-1.2 1L5 20V5.6a2 2 0 0 1 1.5-2l4-1A2 2 0 0 1 13 4.6z" /></>,
+  wc: <><path d="M7 12h13a1 1 0 0 1 1 1 5 5 0 0 1-5 5h-.6a.5.5 0 0 0-.4.8l1.5 2.4a.5.5 0 0 1-.4.8H5.4a.5.5 0 0 1-.4-.8L7 18" /><path d="M8 18a5 5 0 0 1-5-5V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8" /></>,
+  reception: <><path d="M3 20a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1z" /><path d="M20 16a8 8 0 1 0-16 0M12 4v4M10 4h4" /></>,
+  room: <path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9" />,
+  rest: <><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2zm0 0v7" /></>
 };
-export function Icon({ name, size = 20, stroke = 1.8, className, style }) {
+P.lobbywc = P.wc;
+
+// толщина линии одинакова на экране при любом размере: 1,5 px (крупные рисунки — чуть плотнее)
+export function Icon({ name, size = 18, className, style }) {
   return (
-    <svg className={className} style={style} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <svg className={className} style={style} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={(size > 24 ? 2 : 1.5) * 24 / size} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       {P[name]}
     </svg>
   );
 }
+
+// знак сайта: дорожный знак «АЗС» — синяя табличка с белым окном, в окне касание NFC
+export const Mark = ({ size = 32 }) => (
+  <svg className="mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="6" fill="var(--sign)" />
+    <rect x="7" y="6" width="18" height="20" rx="2" fill="#fff" />
+    <g fill="none" stroke="#16181A" strokeWidth="2" strokeLinecap="round"><path d="M12.5 12.5a5 5 0 0 1 0 7M16 10.5a8 8 0 0 1 0 11M19.5 8.5a11 11 0 0 1 0 15" /></g>
+  </svg>
+);

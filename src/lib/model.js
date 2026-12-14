@@ -18,14 +18,14 @@ export const filCities = f => FIL[f] ? loc(FIL[f].cities) : '—';
 export const filCode = f => FIL[f] ? loc(FIL[f].code) : '—';
 export const chip = (c, lang) => tl(lang || S.lang, 'chip.' + c);
 export const ZT = { // зоны: тексты — в словаре (zone.<k>.*)
-  kassa: { ic: '🧾', low: ['wait', 'rude', 'check', 'nogoods'], high: ['fast', 'polite', 'atm'], rate: .0042, kind: 'stand' },
-  fuel: { ic: '⛽', low: ['nooperator', 'nopump', 'underfill', 'rude'], high: ['fast', 'polite', 'helpful'], rate: .0032, kind: 'stand' },
-  wc: { ic: '🚻', low: ['paper', 'soap', 'dirty', 'smell', 'closed', 'paidwhy'], high: ['clean', 'allok', 'atm'], rate: .0018, kind: 'sticker' },
-  exit: { ic: '🚪', low: ['queue', 'nogoods', 'hall', 'staff'], high: ['fast', 'polite', 'clean', 'atm'], rate: .0016, kind: 'sticker' },
-  reception: { ic: '🛎️', low: ['wait', 'rude', 'notready', 'booking'], high: ['fast', 'polite', 'atm'], rate: .012, kind: 'stand' },
-  room: { ic: '🛏️', low: ['dirty', 'noisy', 'wifi', 'temp', 'plumb'], high: ['clean', 'comfy', 'wifiok'], rate: .02, kind: 'sticker' },
-  rest: { ic: '🍳', low: ['bland', 'wait', 'choice', 'table'], high: ['tasty', 'fast', 'polite'], rate: .01, kind: 'stand' },
-  lobbywc: { ic: '🚻', low: ['paper', 'soap', 'dirty', 'smell', 'dryer'], high: ['clean', 'allok'], rate: .004, kind: 'sticker' }
+  kassa: { low: ['wait', 'rude', 'check', 'nogoods'], high: ['fast', 'polite', 'atm'], rate: .0042, kind: 'stand' },
+  fuel: { low: ['nooperator', 'nopump', 'underfill', 'rude'], high: ['fast', 'polite', 'helpful'], rate: .0032, kind: 'stand' },
+  wc: { low: ['paper', 'soap', 'dirty', 'smell', 'closed', 'paidwhy'], high: ['clean', 'allok', 'atm'], rate: .0018, kind: 'sticker' },
+  exit: { low: ['queue', 'nogoods', 'hall', 'staff'], high: ['fast', 'polite', 'clean', 'atm'], rate: .0016, kind: 'sticker' },
+  reception: { low: ['wait', 'rude', 'notready', 'booking'], high: ['fast', 'polite', 'atm'], rate: .012, kind: 'stand' },
+  room: { low: ['dirty', 'noisy', 'wifi', 'temp', 'plumb'], high: ['clean', 'comfy', 'wifiok'], rate: .02, kind: 'sticker' },
+  rest: { low: ['bland', 'wait', 'choice', 'table'], high: ['tasty', 'fast', 'polite'], rate: .01, kind: 'stand' },
+  lobbywc: { low: ['paper', 'soap', 'dirty', 'smell', 'dryer'], high: ['clean', 'allok'], rate: .004, kind: 'sticker' }
 };
 export const zn = (k, f, lang) => tl(lang || S.lang, 'zone.' + k + '.' + f);
 export const fixText = (k, i) => t('zone.' + k + '.fix')[i];
@@ -125,9 +125,9 @@ export function spearman(a, b) {
 
 // ---------- действия ----------
 export const findRev = id => FEED.find(r => r.id === id);
-export function takeAlert(id) { findRev(id).status = 'work'; toast(t('al.taken'), '✋'); bump() }
-export function closeAlert(id, i) { const r = findRev(id); r.status = 'done'; r.doneAt = now(); r.fix = i; r.z.react.push(Math.max(1, Math.round((r.doneAt - r.t) / MIN))); toast(t('al.solvedToast', { d: dur(r.doneAt - r.t) }), '✓'); bump() }
-export function incidentAct(id, st) { const i = INCIDENTS.find(x => x.id === id); i.status = st; if (st === 'ok' && i.z.status === 'silent') i.z.status = 'active'; if (st === 'excl') { i.z.n[0] -= 9; i.z.sum[0] -= 45 } toast(st === 'excl' ? t('inc.exclToast') : t('inc.okToast'), st === 'excl' ? '🚩' : '✓'); bump() }
+export function takeAlert(id) { findRev(id).status = 'work'; toast(t('al.taken')); bump() }
+export function closeAlert(id, i) { const r = findRev(id); r.status = 'done'; r.doneAt = now(); r.fix = i; r.z.react.push(Math.max(1, Math.round((r.doneAt - r.t) / MIN))); toast(t('al.solvedToast', { d: dur(r.doneAt - r.t) })); bump() }
+export function incidentAct(id, st) { const i = INCIDENTS.find(x => x.id === id); i.status = st; if (st === 'ok' && i.z.status === 'silent') i.z.status = 'active'; if (st === 'excl') { i.z.n[0] -= 9; i.z.sum[0] -= 45 } toast(st === 'excl' ? t('inc.exclToast') : t('inc.okToast')); bump() }
 // новый отзыв из симулятора телефона гостя
 export function addGuestReview(z, r, ch) {
   const rv = { id: RID++, t: now(), z, r, chips: [], ch, comment: '', phone: null, status: r <= 2 ? 'new' : 'done', doneAt: null, fix: null, mine: true };

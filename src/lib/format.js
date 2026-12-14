@@ -5,7 +5,8 @@ export const NUMLOC = () => 'ru-RU';
 export const fmt = n => Math.round(n).toLocaleString(NUMLOC());
 export const f1 = n => (Math.round(n * 10) / 10).toLocaleString(NUMLOC(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const f2 = n => (Math.round(n * 100) / 100).toLocaleString(NUMLOC(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const pct = n => (Math.round(n * 1000) / 10).toLocaleString(NUMLOC()) + '%';
+export const pct = n => f1(n * 100) + '%';
+export const pct0 = n => Math.round(n * 100) + '%'; // в тексте, где десятые не нужны
 export const pc1 = v => v == null ? '—' : f1(v) + '%';
 
 export const H = 3600e3, MIN = 60e3, DAY = 24 * H;

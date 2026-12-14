@@ -6,6 +6,7 @@ import { IconButton } from './kit.jsx';
 import { cx } from '../lib/cx.js';
 import { ut as t } from './text.js';
 import { useStore } from '../lib/store.js';
+import { slow } from './motion.js';
 
 export function useMedia(q) {
   const [m, setM] = useState(() => typeof matchMedia === 'function' && matchMedia(q).matches);
@@ -36,7 +37,7 @@ export function Sheet({ open, onClose, children, header, label, wide }) {
           <div className="sheet-bg" onClick={onClose} />
           <motion.aside ref={panel} className={cx('sheet', mobile ? 'sheet-b' : 'sheet-r', wide && 'wide')} role="dialog" aria-modal="true" aria-label={label}
             initial={mobile ? { y: '100%' } : { x: '104%' }} animate={mobile ? { y: 0 } : { x: 0 }} exit={mobile ? { y: '100%' } : { x: '104%' }}
-            transition={{ type: 'spring', damping: 36, stiffness: 360 }}
+            transition={slow}
             drag={mobile ? 'y' : false} dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .7 }}
             onDragEnd={(e, i) => { if (i.offset.y > 120 || i.velocity.y > 700) onClose() }}>
             {mobile && <div className="grab-zone" onPointerDown={e => drag.start(e)}><div className="grabber" /></div>}
@@ -61,8 +62,8 @@ export function Dialog({ open, onClose, children, label, className }) {
         <motion.div className="dlg-wrap" key="dlg" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .18 }}>
           <div className="dlg-bg" onClick={onClose} />
           <motion.div ref={box} className={cx('dlg', className)} role="dialog" aria-modal="true" aria-label={label}
-            initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .96 }}
-            transition={{ type: 'spring', damping: 30, stiffness: 420 }}>
+            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+            transition={slow}>
             {children}
           </motion.div>
         </motion.div>
@@ -70,7 +71,7 @@ export function Dialog({ open, onClose, children, label, className }) {
     </AnimatePresence>, document.body);
 }
 
-// уведомление сверху — как «Dynamic Island»: капсула вырастает и уезжает
+// короткое уведомление сверху
 export function Toast() {
   const S = useStore();
   const x = S.toast;
@@ -78,10 +79,9 @@ export function Toast() {
     <div className="toast-host" role="status" aria-live="polite">
       <AnimatePresence>
         {x && (
-          <motion.div key={x.id} className="toast" initial={{ y: -40, scale: .6, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: -30, scale: .7, opacity: 0 }}
-            transition={{ type: 'spring', damping: 24, stiffness: 380 }}>
-            {x.icon && <span className="toast-ic" aria-hidden="true">{x.icon}</span>}
-            <span>{x.text}</span>
+          <motion.div key={x.id} className="toast" initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}
+            transition={slow}>
+            {x.text}
           </motion.div>
         )}
       </AnimatePresence>

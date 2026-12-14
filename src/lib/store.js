@@ -28,8 +28,8 @@ const subscribe = cb => { subs.add(cb); return () => subs.delete(cb) };
 export function useStore() { useSyncExternalStore(subscribe, () => version); return S }
 
 let toastTimer = 0, toastId = 0;
-export function toast(text, icon) {
+export function toast(text) {
   clearTimeout(toastTimer);
-  S.toast = { text, icon, id: ++toastId }; bump();
+  S.toast = { text, id: ++toastId }; bump();
   toastTimer = setTimeout(() => { S.toast = null; bump() }, 2800);
 }

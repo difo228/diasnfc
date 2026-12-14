@@ -1,27 +1,26 @@
-// UI-кит в стиле iOS: кнопки, сегменты, переключатели, поля, карточки, анимированные числа и полосы.
+// UI-кит: кнопки, сегменты, переключатели, поля, карточки, числа и полосы.
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, animate, useReducedMotion } from 'framer-motion';
 import { Icon } from './Icon.jsx';
 import { InfoTip } from './Info.jsx';
 export { InfoTip, Disclosure } from './Info.jsx';
 import { cx } from '../lib/cx.js';
+import { fast, slow, ease } from './motion.js';
 
-export const spring = { type: 'spring', stiffness: 520, damping: 40, mass: .9 };
-export const softSpring = { type: 'spring', stiffness: 300, damping: 32 };
 
 // ---------- кнопки ----------
 export function Button({ variant = 'filled', size = 'md', icon, children, className, ...rest }) {
   return (
-    <motion.button type="button" whileTap={{ scale: .96 }} transition={spring}
+    <motion.button type="button" whileTap={{ scale: .97 }} transition={fast}
       className={cx('btn', 'btn-' + variant, 'btn-' + size, className)} {...rest}>
       {icon && <Icon name={icon} size={size === 'sm' ? 16 : 18} />}
       {children != null && <span>{children}</span>}
     </motion.button>
   );
 }
-export function IconButton({ icon, label, className, size = 20, ...rest }) {
+export function IconButton({ icon, label, className, size = 18, ...rest }) {
   return (
-    <motion.button type="button" whileTap={{ scale: .9 }} transition={spring} className={cx('ibtn', className)} aria-label={label} title={label} {...rest}>
+    <motion.button type="button" whileTap={{ scale: .97 }} transition={fast} className={cx('ibtn', className)} aria-label={label} title={label} {...rest}>
       <Icon name={icon} size={size} />
     </motion.button>
   );
@@ -37,7 +36,7 @@ export function Segmented({ items, value, onChange, size = 'md', className, labe
         return (
           <button key={String(it.value)} type="button" role="radio" aria-checked={on} aria-label={it.aria} title={it.aria}
             className={cx('seg-i', on && 'on')} onClick={() => !on && onChange(it.value)}>
-            {on && <motion.span layoutId={'seg' + id} className="seg-thumb" transition={spring} />}
+            {on && <motion.span layoutId={'seg' + id} className="seg-thumb" transition={fast} />}
             <span className="seg-l">{it.label}</span>
           </button>
         );
@@ -52,7 +51,7 @@ export function Switch({ checked, onChange, label, className, id }) {
     <label className={cx('sw-row', className)} htmlFor={id}>
       {label && <span className="sw-label">{label}</span>}
       <button id={id} type="button" role="switch" aria-checked={checked} className={cx('sw', checked && 'on')} onClick={() => onChange(!checked)}>
-        <motion.span className="sw-knob" layout transition={spring} />
+        <motion.span className="sw-knob" layout transition={fast} />
       </button>
     </label>
   );
@@ -61,10 +60,10 @@ export function Switch({ checked, onChange, label, className, id }) {
 // ---------- переключаемая «капсула» ----------
 export function ToggleChip({ on, onClick, children, className, ...rest }) {
   return (
-    <motion.button type="button" whileTap={{ scale: .94 }} transition={spring} aria-pressed={!!on}
+    <motion.button type="button" whileTap={{ scale: .97 }} transition={fast} aria-pressed={!!on}
       className={cx('tchip', on && 'on', className)} onClick={onClick} {...rest}>
       <AnimatePresence initial={false}>
-        {on && <motion.span className="tchip-ic" initial={{ width: 0, opacity: 0 }} animate={{ width: 16, opacity: 1 }} exit={{ width: 0, opacity: 0 }} transition={spring}><Icon name="check" size={14} stroke={2.6} /></motion.span>}
+        {on && <motion.span className="tchip-ic" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fast}><Icon name="check" size={16} /></motion.span>}
       </AnimatePresence>
       <span>{children}</span>
     </motion.button>
@@ -77,15 +76,15 @@ export function SearchField({ value, onChange, placeholder, label, className, on
   const r = inputRef || ref;
   return (
     <div className={cx('search', className)}>
-      <Icon name="search" size={17} className="search-ic" />
+      <Icon name="search" size={18} className="search-ic" />
       <input ref={r} type="search" value={value} placeholder={placeholder} aria-label={label || placeholder} autoComplete="off" spellCheck="false"
         autoFocus={autoFocus} onFocus={onFocus} onChange={e => onChange(e.target.value)}
         onKeyDown={e => { if (e.key === 'Escape' && value) { e.stopPropagation(); onChange('') } }} />
       <AnimatePresence>
         {value && (
-          <motion.button type="button" className="search-x" aria-label="×" initial={{ scale: .4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: .4, opacity: 0 }} transition={spring}
+          <motion.button type="button" className="search-x" aria-label="×" initial={{ scale: .4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: .4, opacity: 0 }} transition={fast}
             onClick={() => { onChange(''); r.current && r.current.focus() }}>
-            <Icon name="close" size={11} stroke={3} />
+            <Icon name="close" size={12} />
           </motion.button>
         )}
       </AnimatePresence>
@@ -112,29 +111,33 @@ export function NumberStepper({ value, onChange, step = 1, min = 0, placeholder,
   const bump = d => onChange(Math.max(min, (+v || 0) + d));
   return (
     <div className="stepper" role="group" aria-label={label}>
-      <motion.button type="button" whileTap={{ scale: .88 }} transition={spring} aria-label="−" onClick={() => bump(-step)}>−</motion.button>
+      <motion.button type="button" whileTap={{ scale: .97 }} transition={fast} aria-label="−" onClick={() => bump(-step)}>−</motion.button>
       <input inputMode="numeric" value={v} placeholder={placeholder} aria-label={label}
         onChange={e => { const x = e.target.value.replace(/[^\d]/g, ''); onChange(x === '' ? '' : +x) }} />
       {suffix && <span className="stepper-sfx">{suffix}</span>}
-      <motion.button type="button" whileTap={{ scale: .88 }} transition={spring} aria-label="+" onClick={() => bump(step)}>+</motion.button>
+      <motion.button type="button" whileTap={{ scale: .97 }} transition={fast} aria-label="+" onClick={() => bump(step)}>+</motion.button>
     </div>
   );
 }
 
 // ---------- карточки и разметка ----------
 // info — пояснение за кнопкой ⓘ рядом с заголовком (вместо абзаца текста под карточкой)
-export function Card({ className, children, title, sub, right, info, delay = 0, as, ...rest }) {
+// ⓘ держится за последнее слово заголовка и не уходит на новую строку в одиночку
+export function Tipped({ text, info }) {
+  const i = typeof text === 'string' ? text.lastIndexOf(' ') + 1 : 0;
+  return <>{i > 0 && text.slice(0, i)}<span className="nowrap">{i > 0 ? text.slice(i) : text}<InfoTip>{info}</InfoTip></span></>;
+}
+export function Card({ className, children, title, sub, right, info, ...rest }) {
   return (
-    <motion.section className={cx('card', className)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-      transition={{ ...softSpring, delay }} {...rest}>
+    <section className={cx('card', className)} {...rest}>
       {(title || right) && (
         <header className="card-h">
-          <div className="card-ht">{title && <h2 className="card-title">{title}{info && <InfoTip>{info}</InfoTip>}</h2>}{sub && <div className="card-sub">{sub}</div>}</div>
+          <div className="card-ht">{title && <h2 className="card-title">{info ? <Tipped text={title} info={info} /> : title}</h2>}{sub && <div className="card-sub">{sub}</div>}</div>
           {right}
         </header>
       )}
       {children}
-    </motion.section>
+    </section>
   );
 }
 export function PageHead({ eyebrow, title, info, children }) {
@@ -162,23 +165,21 @@ export function Num({ value, format = v => Math.round(v).toLocaleString('ru-RU')
     if (value == null || isNaN(value)) return;
     const r = ref.current && ref.current.getBoundingClientRect();
     const visible = r && r.top < innerHeight && r.bottom > 0;
-    const from = prev.current == null ? 0 : prev.current;
+    const from = prev.current == null ? value : prev.current; // при открытии число сразу на месте, движется только изменение
     prev.current = value;
     if (reduce || !visible || from === value) { setShown(value); return }
     setShown(from);
-    const c = animate(from, value, { duration: .9, ease: [.22, 1, .36, 1], onUpdate: v => setShown(v), onComplete: () => setShown(value) });
+    const c = animate(from, value, { duration: .5, ease, onUpdate: v => setShown(v), onComplete: () => setShown(value) });
     return () => { c.stop(); setShown(value) };
   }, [value, reduce]);
   return <span ref={ref} className={cx('num', className)}>{value == null || isNaN(value) ? '—' : format(shown)}</span>;
 }
 
-// ---------- горизонтальная полоса (растёт при появлении) ----------
-export function Bar({ value, color, className, double }) {
+// ---------- горизонтальная полоса (вырастает слева; двигается только transform) ----------
+export function Bar({ value, color = 'var(--bar)', className }) {
   return (
     <div className={cx('bar', className)}>
-      {double
-        ? double.map((d, i) => <motion.i key={i} style={{ background: d.color }} initial={{ width: 0 }} whileInView={{ width: d.value + '%' }} viewport={{ once: true }} transition={{ ...softSpring, delay: .05 }} />)
-        : <motion.i style={{ background: color }} initial={{ width: 0 }} whileInView={{ width: Math.max(0, Math.min(100, value)) + '%' }} viewport={{ once: true }} transition={{ ...softSpring, delay: .05 }} />}
+      <i style={{ background: color, width: Math.max(0, Math.min(100, value)) + '%' }} />
     </div>
   );
 }
@@ -193,21 +194,18 @@ export function HBar({ label, value, color, right, className, onClick }) {
   );
 }
 
-// ---------- KPI-плитка ----------
-export function Kpi({ label, value, sub, tone, dot, delay = 0 }) {
+// ---------- показатель: подпись, число, с чем сравниваем ----------
+export function Kpi({ label, value, sub, tone }) {
   return (
-    <motion.div className="kpi" initial={{ opacity: 0, y: 12, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ ...softSpring, delay }}>
-      <div className="kpi-l">{dot && <i className="kpi-dot" style={{ background: dot }} />}{label}</div>
+    <div className="kpi">
+      <div className="kpi-l">{label}</div>
       <div className={cx('kpi-v', tone)}>{value}</div>
       {sub && <div className="kpi-s">{sub}</div>}
-    </motion.div>
+    </div>
   );
 }
 
 // ---------- список-подсказка / предупреждение ----------
 export const Hint = ({ children, className }) => <div className={cx('hint', className)}>{children}</div>;
-export const Warn = ({ children, className }) => <div className={cx('warn', className)}><span className="warn-ic" aria-hidden="true">!</span><div>{children}</div></div>;
+export const Warn = ({ children, className }) => <div className={cx('warn', className)}><Icon name="problems" size={18} className="warn-ic" /><div>{children}</div></div>;
 
-// ---------- контейнер с последовательным появлением дочерних элементов ----------
-export const stagger = { hidden: {}, show: { transition: { staggerChildren: .035 } } };
-export const item = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: softSpring } };

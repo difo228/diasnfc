@@ -7,7 +7,7 @@ import { DATA } from './lib/data.js';
 import { ST, openAlerts, inScope } from './lib/model.js';
 import { startLive } from './lib/live.js';
 import { routeFromHash, afterRoute, go, setTheme, setLang, setRole, openExport, closeStation } from './lib/nav.js';
-import { Icon } from './ui/Icon.jsx';
+import { Icon, Mark } from './ui/Icon.jsx';
 import { Segmented, IconButton, Button } from './ui/kit.jsx';
 import { Select } from './ui/Select.jsx';
 import { Sheet, Toast, useMedia } from './ui/Overlay.jsx';
@@ -22,22 +22,21 @@ import Analytics from './views/Analytics.jsx';
 import Guest from './views/Guest.jsx';
 import Labels from './views/Labels.jsx';
 import About from './views/About.jsx';
+import { fast, slow } from './ui/motion.js';
 const MapView = lazy(() => import('./views/MapView.jsx'));
 
 const NAV = [
-  { g: 'nav.g.service', items: [['overview', '#007AFF'], ['rating', '#FF9500'], ['problems', '#FF3B30']] },
-  { g: 'nav.g.ops', items: [['cabinet', '#5856D6'], ['alerts', '#FF2D55'], ['map', '#34C759'], ['analytics', '#AF52DE']] },
-  { g: 'nav.g.setup', items: [['guest', '#30B0C7'], ['labels', '#FF9500'], ['about', '#8E8E93']] }
+  { g: 'nav.g.service', items: ['overview', 'rating', 'problems'] },
+  { g: 'nav.g.ops', items: ['cabinet', 'alerts', 'map', 'analytics'] },
+  { g: 'nav.g.setup', items: ['guest', 'labels', 'about'] }
 ];
-const COLOR = Object.fromEntries(NAV.flatMap(g => g.items));
 const TABS = ['overview', 'rating', 'alerts', 'map'];
 const VIEW = { overview: Overview, rating: Rating, problems: Problems, cabinet: Cabinet, alerts: Alerts, map: MapView, analytics: Analytics, guest: Guest, labels: Labels, about: About };
 
-const AppIcon = () => <span className="app-icon" aria-hidden="true"><Icon name="nfc" size={20} stroke={2} /></span>;
 const roleOptions = () => [
-  { value: 'ceo', label: t('role.ceo'), icon: <Icon name="globe" size={17} /> },
-  { value: 'fil', label: t('role.fil'), icon: <Icon name="cabinet" size={17} /> },
-  { value: 'mgr', label: t('role.mgr'), icon: <Icon name="person" size={17} /> }
+  { value: 'ceo', label: t('role.ceo'), icon: <Icon name="globe" size={18} /> },
+  { value: 'fil', label: t('role.fil'), icon: <Icon name="cabinet" size={18} /> },
+  { value: 'mgr', label: t('role.mgr'), icon: <Icon name="person" size={18} /> }
 ];
 const langItems = [{ value: 'ru', label: 'RU', aria: 'Русский' }, { value: 'kk', label: 'KZ', aria: 'Қазақша' }];
 
@@ -45,7 +44,7 @@ function Settings({ compact }) {
   const st = useStore();
   return (
     <>
-      <Select value={st.role} onChange={r => { setRole(r) }} options={roleOptions()} label={t('role.label')} icon={<Icon name="person" size={17} />} menuWidth={300} />
+      <Select value={st.role} onChange={r => { setRole(r) }} options={roleOptions()} label={t('role.label')} icon={<Icon name="person" size={18} />} menuWidth={300} />
       <div className="side-tools">
         <Segmented items={langItems} value={st.lang} onChange={setLang} label={t('lang.aria')} size="sm" stretch />
         <IconButton icon={st.theme === 'dark' ? 'sun' : 'moon'} label={t(st.theme === 'dark' ? 'theme.toLight' : 'theme.toDark')} onClick={() => setTheme(st.theme === 'dark' ? 'light' : 'dark')} size={18} />
@@ -58,18 +57,18 @@ function Settings({ compact }) {
 function Sidebar({ route, badge }) {
   return (
     <aside className="side" aria-label={t('nav.aria')}>
-      <a className="side-brand" href="#overview"><AppIcon /><span><b>{t('brand.name')}</b><small>{t('brand.sub')}</small></span></a>
+      <a className="side-brand" href="#overview"><Mark /><span><b>{t('brand.name')}</b><small>{t('brand.sub')}</small></span></a>
       <nav className="nav">
         <LayoutGroup id="side">
           {NAV.map(g => (
             <div className="nav-g" key={g.g}>
               <div className="nav-gl">{t(g.g)}</div>
-              {g.items.map(([k, c]) => (
+              {g.items.map(k => (
                 <a key={k} href={'#' + k} className={'nav-a' + (route === k ? ' on' : '')} aria-current={route === k ? 'page' : undefined}>
-                  {route === k && <motion.span layoutId="nav-hl" className="nav-hl" transition={{ type: 'spring', stiffness: 520, damping: 42 }} />}
-                  <span className="nav-ic" style={{ '--c': c }}><Icon name={k} size={17} stroke={2} /></span>
+                  {route === k && <motion.span layoutId="nav-hl" className="nav-hl" transition={slow} />}
+                  <Icon name={k} />
                   <span>{t('nav.' + k)}</span>
-                  {k === 'alerts' && badge > 0 && <motion.span key={badge} className="nav-bd" initial={{ scale: .5 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 600, damping: 18 }}>{badge}</motion.span>}
+                  {k === 'alerts' && badge > 0 && <span className="nav-bd">{badge}</span>}
                 </a>
               ))}
             </div>
@@ -82,19 +81,19 @@ function Sidebar({ route, badge }) {
 }
 
 function MoreSheet({ open, onClose, route }) {
-  const rest = NAV.flatMap(g => g.items).filter(([k]) => !TABS.includes(k));
+  const rest = NAV.flatMap(g => g.items).filter(k => !TABS.includes(k));
   return (
-    <Sheet open={open} onClose={onClose} label={t('ui.more')} header={<h2 style={{ fontSize: 22 }}>{t('ui.more')}</h2>}>
+    <Sheet open={open} onClose={onClose} label={t('ui.more')} header={<h2>{t('ui.more')}</h2>}>
       <div className="glist">
-        {rest.map(([k, c]) => (
+        {rest.map(k => (
           <a key={k} href={'#' + k} className={'glist-i' + (route === k ? ' on' : '')} onClick={onClose}>
-            <span className="nav-ic" style={{ '--c': c }}><Icon name={k} size={17} stroke={2} /></span>
+            <Icon name={k} />
             <span className="glist-t">{t('nav.' + k)}</span>
             <Icon name="chevron" size={16} className="glist-chev" />
           </a>
         ))}
         <button type="button" className="glist-i" onClick={() => { onClose(); openExport('all') }}>
-          <span className="nav-ic" style={{ '--c': '#1D6F42' }}><Icon name="excel" size={17} stroke={2} /></span>
+          <Icon name="excel" />
           <span className="glist-t">{t('xl.btn')}</span>
           <Icon name="chevron" size={16} className="glist-chev" />
         </button>
@@ -137,15 +136,15 @@ export default function App() {
       {!narrow && <Sidebar route={route} badge={badge} />}
       {narrow && (
         <header className={'navbar' + (scrolled ? ' scrolled' : '')}>
-          <AppIcon />
-          <AnimatePresence>{scrolled && <motion.span className="navbar-t" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }}>{t('nav.' + route)}</motion.span>}</AnimatePresence>
+          <Mark />
+          <AnimatePresence>{scrolled && <motion.span className="navbar-t" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fast}>{t('nav.' + route)}</motion.span>}</AnimatePresence>
           <span className="sp" />
           <IconButton icon={st.theme === 'dark' ? 'sun' : 'moon'} label={t(st.theme === 'dark' ? 'theme.toLight' : 'theme.toDark')} onClick={() => setTheme(st.theme === 'dark' ? 'light' : 'dark')} size={18} />
         </header>
       )}
       <main className="main" id="main" tabIndex={-1}>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={route} className="view" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .22, ease: [.22, 1, .36, 1] }}>
+          <motion.div key={route} className="view" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: fast }} transition={slow}>
             <Suspense fallback={<div className="loading-v" />}><View /></Suspense>
           </motion.div>
         </AnimatePresence>
@@ -156,13 +155,13 @@ export default function App() {
           <LayoutGroup id="tabs">
             {TABS.map(k => (
               <a key={k} href={'#' + k} className={'tab' + (route === k ? ' on' : '')} aria-current={route === k ? 'page' : undefined}>
-                <motion.span animate={{ scale: route === k ? 1.08 : 1 }} transition={{ type: 'spring', stiffness: 500, damping: 20 }}><Icon name={k} size={25} stroke={route === k ? 2.1 : 1.7} /></motion.span>
+                <Icon name={k} size={24} />
                 <span>{t('nav.' + k)}</span>
                 {k === 'alerts' && badge > 0 && <span className="tab-bd">{badge}</span>}
               </a>
             ))}
             <button type="button" className={'tab' + (!TABS.includes(route) ? ' on' : '')} onClick={() => setMore(true)}>
-              <Icon name="more" size={25} stroke={2.2} /><span>{!TABS.includes(route) ? t('nav.' + route) : t('ui.more')}</span>
+              <Icon name="more" size={24} /><span>{!TABS.includes(route) ? t('nav.' + route) : t('ui.more')}</span>
             </button>
           </LayoutGroup>
         </nav>

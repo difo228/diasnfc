@@ -59,7 +59,7 @@ async function load() {
       const seen = last == null ? null : new Set(LIVE.items.map(r => r.id));
       apply(raw); last = json; LIVE.state = 'ok'; LIVE.ver++;
       const fresh = seen && LIVE.items.find(r => !seen.has(r.id));
-      if (fresh) toast(t('lv.toast', { r: fresh.r, num: fresh.z.st.num, zone: zn(fresh.z.k, 'short') }), fresh.r <= 2 ? '🔔' : '⭐');
+      if (fresh) toast(t('lv.toast', { r: fresh.r, num: fresh.z.st.num, zone: zn(fresh.z.k, 'short') }));
       bump();
     }
   } catch (e) {
