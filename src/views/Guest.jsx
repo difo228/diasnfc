@@ -9,6 +9,8 @@ import { BrandLogo, brandName } from '../lib/brands.jsx';
 import { go, openStation } from '../lib/nav.js';
 import { Card, PageHead, Segmented, Button, Hint, Warn, spring } from '../ui/kit.jsx';
 import { Select } from '../ui/Select.jsx';
+import { PhoneField } from '../ui/PhoneField.jsx';
+import { fullPhone, phoneOk } from '../lib/phone.js';
 import { Icon } from '../ui/Icon.jsx';
 import { Face } from '../ui/Face.jsx';
 import { QR } from '../lib/qr.jsx';
@@ -36,8 +38,8 @@ function Phone({ st, zk, ch, lang, setLang, onRev }) {
   useEffect(() => { if (!tin) return; const i = setTimeout(() => setTin(0), 1800); return () => clearTimeout(i) }, [tin]);
   const rate = v => { setR(v); const z = st.zones.find(z => z.k === zk); const x = addGuestReview(z, v, ch); setRev(x); onRev(x); setChips([]); setComment(''); setStep('chips'); setTin(Date.now()) };
   const afterChips = skip => { const c = skip ? [] : chips, cm = skip ? '' : comment; finishGuestReview(rev, c, cm, !skip && photo); onRev({ ...rev }); if (r <= 2) { setContact(null); setStep('contact') } else setStep('thanks') };
-  const finish = withPhone => { if (withPhone) { rev.phone = phone; onRev({ ...rev }) } else setContact(false); setStep('thanks') };
-  const okPhone = phone.replace(/\D/g, '').length >= 10 && consent;
+  const finish = withPhone => { if (withPhone) { rev.phone = fullPhone(phone); onRev({ ...rev }) } else setContact(false); setStep('thanks') };
+  const okPhone = phoneOk(phone) && consent;
   const list = r <= 3 ? ZT[zk].low : ZT[zk].high;
   const top = (
     <>
@@ -100,7 +102,7 @@ function Phone({ st, zk, ch, lang, setLang, onRev }) {
                 {top}
                 <div className="g-q" style={{ fontSize: 20, marginTop: 16 }}>{gt('gp.contactQ')}</div>
                 {contact ? <>
-                  <input className="g-in" inputMode="tel" placeholder="+7 7__ ___ __ __" aria-label={gt('gp.phoneLbl')} value={phone} onChange={e => setPhone(e.target.value)} autoFocus />
+                  <PhoneField className="g-in" label={gt('gp.phoneLbl')} value={phone} onChange={setPhone} autoFocus />
                   <label className="g-consent"><button type="button" role="checkbox" aria-checked={consent} className={'g-check' + (consent ? ' on' : '')} onClick={() => setConsent(c => !c)}>{consent && <Icon name="check" size={13} stroke={3} />}</button><span>{gt('gp.consent')}</span></label>
                   <div className="g-btns"><Button className="gbtn" disabled={!okPhone} onClick={() => finish(true)}>{gt('gp.send')}</Button><Button variant="gray" className="gbtn" onClick={() => finish(false)}>{gt('gp.noThanks')}</Button></div>
                 </> : <>

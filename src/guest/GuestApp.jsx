@@ -11,6 +11,8 @@ import { Face } from '../ui/Face.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { Button, Segmented, spring, softSpring } from '../ui/kit.jsx';
 import { Select } from '../ui/Select.jsx';
+import { PhoneField } from '../ui/PhoneField.jsx';
+import { fullPhone, phoneOk } from '../lib/phone.js';
 
 // АЗС — из того же data/stations.js, что и дашборд; плюс отели Keruen Inn (коды как в дашборде)
 const DATA = window.STATIONS_DATA || { stations: [] };
@@ -47,7 +49,7 @@ function saveReview(G, lang, final) {
     if (!CONFIG.endpoint) return false;
     try {
       await fetch(CONFIG.endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ id: G.rid, ...doc, chipsText: doc.chips.map(k => chipName(G.zone, k, 'ru')).join(', '), phone: final && doc.hasContact ? G.phone.slice(0, 30) : '' }) });
+        body: JSON.stringify({ id: G.rid, ...doc, chipsText: doc.chips.map(k => chipName(G.zone, k, 'ru')).join(', '), phone: final && doc.hasContact ? fullPhone(G.phone) : '' }) });
       return true;
     } catch (e) { return false }
   });
@@ -65,7 +67,7 @@ function GuestFlow({ route, lang, setLang, toast }) {
   useEffect(() => { setG(init) }, [route.station, route.zone]);
   const up = p => setG(g => ({ ...g, ...p }));
   const s = ST[G.station], z = G.zone;
-  const okPhone = G.phone.replace(/\D/g, '').length >= 10 && G.consent;
+  const okPhone = phoneOk(G.phone) && G.consent;   // G.phone — 10 цифр без «+7»
   const rate = r => {
     const tt = Date.now(), ng = { ...G, r, chips: [], comment: '', t: tt, rid: tt.toString(36) + Math.random().toString(36).slice(2, 7), step: 'chips' };
     setG(ng); toast(t('toastSaved')); saveReview(ng, lang, false);
@@ -127,7 +129,7 @@ function GuestFlow({ route, lang, setLang, toast }) {
             <motion.div key="contact" className="gp-step" {...push}>
               <h1 className="gp-q" style={{ fontSize: 26 }}>{t('contactQ')}</h1>
               {G.contact ? <>
-                <input className="gp-in" type="tel" inputMode="tel" autoComplete="tel" placeholder="+7 7__ ___ __ __" aria-label={t('phoneLbl')} value={G.phone} onChange={e => up({ phone: e.target.value })} autoFocus />
+                <PhoneField className="gp-in" label={t('phoneLbl')} value={G.phone} onChange={phone => up({ phone })} autoFocus />
                 <label className="gp-check-row"><button type="button" role="checkbox" aria-checked={G.consent} className={'gp-check' + (G.consent ? ' on' : '')} onClick={() => up({ consent: !G.consent })}>{G.consent && <Icon name="check" size={14} stroke={3} />}</button><span>{t('consent')}</span></label>
                 <div className="gp-btns"><Button size="lg" disabled={!okPhone} onClick={() => finish(true)}>{t('send')}</Button><Button size="lg" variant="gray" onClick={() => finish(false)}>{t('noThanks')}</Button></div>
               </> : <>
