@@ -7,6 +7,7 @@ import { ST, B522, BRANDS, openAlerts, inScope, scopeTitle } from '../lib/model.
 import { BrandLogo, BRAND_LOGO, brandName } from '../lib/brands.jsx';
 import { go, openStation, openGuest } from '../lib/nav.js';
 import { Icon } from '../ui/Icon.jsx';
+import { LiveCard } from '../components/LiveCard.jsx';
 import { Card, Kpi, Num, stagger, item, spring } from '../ui/kit.jsx';
 
 export function NetsStrip() {
@@ -86,6 +87,7 @@ export default function Overview() {
         {cp && <Kpi delay={.1} dot="var(--orange)" label={t('ov3.k3')} value={<Num value={cp.total} />} sub={`${mName(cp.period.from)}–${mName(cp.period.to)} ${cp.period.year}`} />}
         <Kpi delay={.15} dot={open.length ? 'var(--red)' : 'var(--green)'} label={t('ov3.k4')} value={<Num value={open.length} />} sub={late ? t('ov3.k4late', { n: late }) : t('ov3.k4ok')} />
       </div>
+      <LiveCard />
       <QuickStart />
       <NetsStrip />
       <Coverage />

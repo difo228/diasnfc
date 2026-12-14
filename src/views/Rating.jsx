@@ -7,6 +7,7 @@ import { INS } from '../lib/data.js';
 import { ST, FIL, filCode, filCities, nfcIdx, spearman } from '../lib/model.js';
 import { BrandLogo } from '../lib/brands.jsx';
 import { openStation, openExport } from '../lib/nav.js';
+import { LIVE } from '../lib/live.js';
 import { Card, PageHead, Segmented, Button, HBar, Warn, Pill, SearchField, Switch, Num, InfoTip, stagger, item, spring } from '../ui/kit.jsx';
 import { Select } from '../ui/Select.jsx';
 import { Icon } from '../ui/Icon.jsx';
@@ -62,7 +63,7 @@ function RtTable({ rows }) {
 export default function Rating() {
   const S = useStore(), RT = S.rt;
   if (!INS) return <><PageHead title={t('rt.h1')} /><Warn>{t('ins.none')}</Warn></>;
-  const rows = useMemo(() => rtData(), [S.lang]);
+  const rows = useMemo(() => rtData(), [S.lang, LIVE.ver]);
   const nSt = f => ST.filter(s => !s.hotel && s.fil == f).length, cp = INS.complaints;
   const fils = Object.keys(FIL).map(f => {
     const st = rows.filter(r => r.fil == f && !r.ext); const nf = st.map(r => r.nfc).filter(v => v != null);

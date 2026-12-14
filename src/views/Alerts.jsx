@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore, bump } from '../lib/store.js';
 import { t, loc } from '../lib/i18n.jsx';
-import { fmt, now, H, dur, tstr, ago } from '../lib/format.js';
+import { fmt, now, H, DAY, dur, tstr, dstr, ago } from '../lib/format.js';
 import { PR, SP, APP } from '../lib/data.js';
 import { ST, FEED, INCIDENTS, zn, chip, cmtText, fixText, filCities, inScope, takeAlert, closeAlert, incidentAct, findRev } from '../lib/model.js';
 import { BrandLogo, brandName } from '../lib/brands.jsx';
@@ -19,19 +19,20 @@ function AlertRow({ r, onSolve }) {
     <motion.div layout className={'al' + (late ? ' late' : '')} id={'al-' + r.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40, transition: { duration: .2 } }} transition={softSpring}>
       <Face r={r.r} size={38} className="al-face" />
       <div className="al-b">
-        <div className="row" style={{ gap: 6 }}><BrandLogo brand={s.brand} size="xs" /><b>{s.num} · {zn(r.z.k, 'n')}</b><StatusPill r={r} />{r.mine && <Pill tone="b">{t('al.mine')}</Pill>}</div>
-        <div className="small muted">{loc(s.city)} · {tstr(r.t)} · {r.ch.toUpperCase()} {r.phone ? '· 📞 ' + r.phone + ' ' + t('al.consent') : ''}</div>
+        <div className="row" style={{ gap: 6 }}><BrandLogo brand={s.brand} size="xs" /><b>{s.num} · {zn(r.z.k, 'n')}</b><StatusPill r={r} />{r.mine && <Pill tone="b">{t('al.mine')}</Pill>}{r.live && <Pill tone="g">{t('lv.tag1')}</Pill>}</div>
+        <div className="small muted">{loc(s.city)} · {age > DAY && r.live ? dstr(r.t) + ', ' : ''}{tstr(r.t)} · {r.ch.toUpperCase()} {r.phone ? '· 📞 ' + r.phone + ' ' + t('al.consent') : r.hasContact ? '· 📞 ' + t('lv.phone') : ''}</div>
         {r.chips.length > 0 && <div className="row" style={{ gap: 5, marginTop: 6 }}>{r.chips.map(c => <Pill key={c} tone="x">{chip(c)}</Pill>)}</div>}
         {r.comment && <div className="al-cmt">«{cmtText(r.comment)}»</div>}
-        {late && <div className="small t-bad" style={{ marginTop: 6, fontWeight: 600 }}>{t('al.esc', { fil: filCities(s.fil) })}</div>}
+        {late && <div className="small t-bad" style={{ marginTop: 6, fontWeight: 600 }}>{r.live ? t('lv.late') : t('al.esc', { fil: filCities(s.fil) })}</div>}
         {r.fix != null && <div className="small t-good" style={{ marginTop: 6 }}>✓ {fixText(r.z.k, r.fix)}</div>}
       </div>
       <div className="al-acts">
         {r.status === 'done'
-          ? <Pill tone="g">{t('al.solvedIn', { d: dur((r.doneAt || r.t) - r.t) })}</Pill>
+          ? !r.live && <Pill tone="g">{t('al.solvedIn', { d: dur((r.doneAt || r.t) - r.t) })}</Pill>
           : <span className={'timer ' + (late ? 't-bad' : age > H ? 't-warn' : 't-good')}><Icon name="timer" size={14} stroke={2} />{dur(age)}</span>}
-        {r.status === 'new' && <Button size="sm" onClick={() => takeAlert(r.id)}>{t('al.take')}</Button>}
-        {r.status !== 'done' && <Button size="sm" variant="green" onClick={() => onSolve(r.id)}>{t('al.solve')}</Button>}
+        {r.live && <span className="al-live">{t('lv.where')}<InfoTip>{t('lv.status')}</InfoTip></span>}
+        {!r.live && r.status === 'new' && <Button size="sm" onClick={() => takeAlert(r.id)}>{t('al.take')}</Button>}
+        {!r.live && r.status !== 'done' && <Button size="sm" variant="green" onClick={() => onSolve(r.id)}>{t('al.solve')}</Button>}
         <Button size="sm" variant="gray" onClick={() => openStation(s)}>{t('al.obj')}</Button>
       </div>
     </motion.div>
@@ -66,7 +67,7 @@ export default function Alerts() {
   useEffect(() => { const i = setInterval(() => tick(x => x + 1), 30000); return () => clearInterval(i) }, []);   // таймеры
   const all = FEED.filter(r => r.r <= 2 && inScope(r.z.st));
   const list = all.filter(r => AF === 'open' ? r.status !== 'done' : AF === 'late' ? (r.status !== 'done' && now() - r.t > 2 * H) : AF === 'done' ? r.status === 'done' : true)
-    .sort((a, b) => AF === 'done' ? (b.doneAt || b.t) - (a.doneAt || a.t) : a.t - b.t);
+    .sort((a, b) => AF === 'done' ? (b.doneAt || b.t) - (a.doneAt || a.t) : (!!b.live - !!a.live) || a.t - b.t);   // реальные — первыми
   const cnt = { open: all.filter(r => r.status !== 'done').length, late: all.filter(r => r.status !== 'done' && now() - r.t > 2 * H).length, done: all.filter(r => r.status === 'done').length };
   const inc = INCIDENTS.filter(i => inScope(i.z.st));
   const sr = solve && findRev(solve);

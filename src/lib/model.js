@@ -60,6 +60,7 @@ ST.forEach(s => {
 function drawRating(q) { return Math.max(1, Math.min(5, Math.round(q + gauss() * .95))) }
 function drawChips(z, r) { const T = ZT[z.k]; if (r <= 3) { const a = [R() < .55 ? z.issue : pick(T.low)]; if (R() < .35) { const b = pick(T.low); if (!a.includes(b)) a.push(b) } return r === 3 && R() < .4 ? [] : a } return R() < .6 ? [pick(T.high)] : [] }
 export const FEED = []; let RID = 1;
+const T0 = now();   // демо-отзывы — за последние 30 дней от сегодняшнего
 ZONES.forEach(z => {
   const T = ZT[z.k], s = z.st;
   for (let d = 0; d < 30; d++) {
@@ -72,7 +73,7 @@ ZONES.forEach(z => {
       let rt = null;
       if (r <= 2) { rt = Math.round(Math.exp(Math.log(z.k === 'wc' ? 55 : 80) + gauss() * .7)); z.react.push(rt) }
       if (d < 2) {
-        const tt = NOW0 - d * DAY - Math.floor(R() * DAY);
+        const tt = T0 - d * DAY - Math.floor(R() * DAY);
         const rv = { id: RID++, t: tt, z, r, chips: ch, ch: nfc ? 'nfc' : 'qr', comment: '', phone: null, status: 'done', doneAt: null, fix: null };
         if (ch.length && R() < .38) { const cs = I18N.ru['cmt.' + ch[0]]; if (cs) rv.comment = { k: 'cmt.' + ch[0], i: Math.floor(R() * cs.length) } }
         if (r <= 2) {

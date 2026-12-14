@@ -88,7 +88,7 @@ function model(o){
   // проблемы: алерты NFC (демо) — дата, статус, время реакции
   const alerts=alertsAll.filter(r=>stOk(r.z.st,o)&&statusOk(r.status,o)).map(r=>{let p=null;r.chips.forEach(c=>{const q=NFC2P[r.z.k+'|'+c];if(q&&(!p||SEV_ORDER[q.sev]<SEV_ORDER[p.sev]))p=q});const sev=p?p.sev:'none';
     return{t:new Date(r.t),num:r.z.st.num,brand:brandName(r.z.st.brand),fil:r.z.st.fil,city:loc(r.z.st.city),zone:zn(r.z.k,'n'),rating:r.r,chips:r.chips.map(c=>chip(c)).join(', '),comment:cmtTxt(r.comment),
-      cat:p?t('pr.'+p.k+'.t'):X('cat.other'),status:r.status,sev,react:r.status==='done'&&r.doneAt?Math.round((r.doneAt-r.t)/60000):null,late:r.status!=='done'&&now()-r.t>2*H,owner:X('owner.mgr'),ch:r.ch.toUpperCase()}})
+      cat:p?t('pr.'+p.k+'.t'):X('cat.other'),status:r.status,sev,react:r.status==='done'&&r.doneAt?Math.round((r.doneAt-r.t)/60000):null,late:r.status!=='done'&&now()-r.t>2*H,owner:X('owner.mgr'),ch:r.ch.toUpperCase()+(r.live?' · '+t('lv.tag1'):'')}})
     .filter(a=>sevOk(a.sev,o)).sort((a,b)=>b.t-a.t);
 
   // сети

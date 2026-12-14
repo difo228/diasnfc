@@ -6,6 +6,7 @@ import { fmt, f1, f2, pct, now, H, MIN, dur, stColor, stText } from '../lib/form
 import { ST, FIL, B522, BRANDS, ZT, zn, chip, sAgg, zAgg, openAlerts, scopeStations, topChip, filCode, filCities, hasXY } from '../lib/model.js';
 import { BrandLogo, BRAND_LOGO, brandName } from '../lib/brands.jsx';
 import { openStation, openExport } from '../lib/nav.js';
+import { LIVE } from '../lib/live.js';
 import { Card, PageHead, Segmented, Button, Kpi, Num, Pill, Dot, stagger, item } from '../ui/kit.jsx';
 import { StationBody } from '../components/StationSheet.jsx';
 const CabMap = lazy(() => import('../components/CabMap.jsx'));
@@ -90,7 +91,7 @@ export default function Cabinet() {
   }
   const noXY = ss.filter(s => !hasXY(s));
   const brandItems = ['all', ...BRANDS].map(b => ({ value: b, aria: b === 'all' ? undefined : brandName(b), label: b === 'all' ? t('cab.allBrands') : BRAND_LOGO[b] ? <BrandLogo brand={b} size="xs" /> : brandName(b) }));
-  const alertsKey = openAlerts().length;
+  const alertsKey = openAlerts().length + '|' + LIVE.ver;
   return (
     <>
       <PageHead eyebrow={S.role === 'ceo' ? t('cab.who.ceo') : S.role === 'fil' ? t('cab.who.fil') : t('cab.who.mgr')} title={title}>

@@ -7,6 +7,7 @@ import { MAP_CONFIG } from '../lib/data.js';
 import { ST, FIL, ZT, zn, sAgg, zAgg, openAlerts } from '../lib/model.js';
 import { BrandLogo, brandName } from '../lib/brands.jsx';
 import { openGuest, openStation } from '../lib/nav.js';
+import { LIVE } from '../lib/live.js';
 import { create, hasXY, distKm, title, stKey } from '../components/stationMap.js';
 import { SearchField, ToggleChip, Button, IconButton, spring } from '../ui/kit.jsx';
 import { Select } from '../ui/Select.jsx';
@@ -50,6 +51,8 @@ export default function MapView() {
   useEffect(() => { fit() }, [mobile]);
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return } const tm = setTimeout(() => sm.current && sm.current.setStations(filtered, { fit: !active || filtered.length > 0 }), 140); return () => clearTimeout(tm) }, [filtered]);
+  const liveVer = useRef(LIVE.ver);   // пришли новые реальные оценки — обновляем маркеры, масштаб не трогаем
+  useEffect(() => { if (liveVer.current !== LIVE.ver && sm.current) { liveVer.current = LIVE.ver; sm.current.setStations(filtered, { fit: false }) } }, [LIVE.ver]);
   useEffect(() => { sm.current && sm.current.refreshTexts() }, [S.lang]);
   useEffect(() => { const f = e => { if (e.key === 'Escape' && sel && !document.querySelector('.sheet-wrap,.dlg-wrap')) close() }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [sel]);
 

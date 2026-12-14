@@ -319,3 +319,15 @@ tr.total td { border-top: .5px solid var(--sep2) }
 .fstep-hl { position: absolute; inset: 0; border-radius: 14px; background: var(--tint-b); z-index: -1 }
 .flow-desc { padding: 10px 14px 8px; color: var(--ink2); font-size: 14.5px; min-height: 2.6em }
 .qs-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important }
+
+/* оценки со страницы гостя */
+.live { margin-bottom: 18px }
+.live-list { display: grid; margin: -4px 0 -8px }
+.live-i { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 0; text-align: left; border-bottom: .5px solid var(--sep) }
+.live-i:last-child { border-bottom: 0 }
+.live-i svg { flex: none }
+.live-t { flex: 1; min-width: 0; display: grid; gap: 1px }
+.live-t b { font-size: 15px; font-weight: 600 }
+.live-t small { font-size: 13px; color: var(--gray); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.live-i:hover b { color: var(--link) }
+.al-live { display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; font-size: 12.5px; color: var(--gray); white-space: nowrap }

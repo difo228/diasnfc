@@ -5,6 +5,7 @@ import { t, loc } from './lib/i18n.jsx';
 import { fmt } from './lib/format.js';
 import { DATA } from './lib/data.js';
 import { ST, openAlerts, inScope } from './lib/model.js';
+import { startLive } from './lib/live.js';
 import { routeFromHash, afterRoute, go, setTheme, setLang, setRole, openExport, closeStation } from './lib/nav.js';
 import { Icon } from './ui/Icon.jsx';
 import { Segmented, IconButton, Button } from './ui/kit.jsx';
@@ -125,6 +126,7 @@ export default function App() {
     return () => { removeEventListener('hashchange', on); mq.removeEventListener('change', sys); removeEventListener('scroll', sc) };
   }, []);
   useEffect(() => { document.title = t('nav.' + route) + ' · ' + t('brand.name') }, [route, st.lang]);
+  useEffect(() => startLive(), []);   // реальные оценки со страницы гостя
   useEffect(() => setMore(false), [route]);   // лист «Ещё» закрывается при любом переходе
 
   const badge = openAlerts().filter(r => inScope(r.z.st)).length;

@@ -56,8 +56,8 @@ export function StationBody({ s, inline }) {
           <div className="rv" key={r.id}>
             <Face r={r.r} size={30} />
             <div className="rv-b"><b>{zn(r.z.k, 'short')}</b> <span className="muted small">· {dstr(r.t)}, {tstr(r.t)} · {r.ch.toUpperCase()}</span>
-              <div className="small">{r.chips.map(c => chip(c)).join(', ')}{r.comment ? ' · «' + cmtText(r.comment) + '»' : ''}</div></div>
-            {r.r <= 2 && <StatusPill r={r} />}
+              <div className="small">{[r.chips.map(c => chip(c)).join(', '), r.comment && '«' + cmtText(r.comment) + '»'].filter(Boolean).join(' · ')}</div></div>
+            {r.live && <Pill tone="g">{t('lv.tag1')}</Pill>}{r.r <= 2 && <StatusPill r={r} />}
           </div>))}</div> : <div className="muted">{t('st.none')}</div>}
       </Card>
       <Card title={t('st.tags')}>
