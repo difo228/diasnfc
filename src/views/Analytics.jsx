@@ -2,7 +2,7 @@ import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.jsx';
 import { fmt, f1, f2, pct, pc1, sumObj } from '../lib/format.js';
 import { INS } from '../lib/data.js';
-import { ST, FIL, BRANDS, ZT, zn, chip, sAgg, zAgg, inScope, scopeStations, filCode, filCities } from '../lib/model.js';
+import { ST, FIL, BRANDS, ZT, zn, chip, sAgg, inScope, scopeStations, filCode, filCities } from '../lib/model.js';
 import { BrandLogo } from '../lib/brands.jsx';
 import { openExport } from '../lib/nav.js';
 import { Card, PageHead, Button, HBar } from '../ui/kit.jsx';
@@ -61,6 +61,7 @@ export default function Analytics() {
         <Card title={t('an.resp')} info={<><p>{t('an.respSub')}</p><p>{t('an.respNote')}</p></>}>
           {fr.map(x => <HBar key={x.f} label={<>{filCode(x.f)} <span className="muted">{filCities(x.f)}</span></>} value={x.v / fmax * 100} right={<span className={x.v >= .5 ? '' : 't-warn'}>{f2(x.v)}</span>} />)}
         </Card>
+        <div className="stack">
         <Card title={t('an.nfc')} info={t('an.nfcNote')}>
           {Object.entries(ct).map(([k, v]) => { const tt = v.nfc + v.qr; return tt ? <HBar key={k} label={zn(k, 'n')} value={v.nfc / tt * 100} color="var(--blue)" right={t('an.nfcShare', { p: pct(v.nfc / tt) })} /> : null })}
         </Card>
@@ -68,16 +69,7 @@ export default function Analytics() {
           <HBar label={t('an.abA')} value={100} color="var(--blue)" right={f2(.34)} />
           <HBar label={t('an.abB')} value={56} right={f2(.19)} />
         </Card>
-        <Card title={t('an.ms')} info={t('an.ms.note')}>
-          <div className="tw"><table className="cmp">
-            <thead><tr><th></th><th>{t('an.ms.mp')}</th><th>{t('an.ms.nfc')}</th></tr></thead>
-            <tbody>
-              <tr><td>{t('an.ms.r1')}</td><td data-l={t('an.ms.mp')}>{t('an.ms.visits', { n: fmt(INS ? INS.ms.forms : 160) })}</td><td data-l={t('an.ms.nfc')}>{t('an.ms.revs', { n: fmt(zs.reduce((a, z) => a + zAgg(z).n, 0)) })}</td></tr>
-              <tr><td>{t('an.ms.r2')}</td><td data-l={t('an.ms.mp')}>{t('an.ms.r2a')}</td><td data-l={t('an.ms.nfc')}>{t('an.ms.r2b')}</td></tr>
-              <tr><td>{t('an.ms.r3')}</td><td data-l={t('an.ms.mp')}>{t('an.ms.r3a')}</td><td data-l={t('an.ms.nfc')}>{t('an.ms.r3b')}</td></tr>
-            </tbody>
-          </table></div>
-        </Card>
+        </div>
         </div>
       </div>
     </>

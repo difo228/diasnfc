@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useStore, set } from '../lib/store.js';
 import { t, loc, Tx } from '../lib/i18n.jsx';
-import { fmt, f1, pct0, pc1, mName, sumObj, scoreCls } from '../lib/format.js';
+import { fmt, f1, pc1, mName, sumObj, scoreCls } from '../lib/format.js';
 import { INS, SP, PR, APP } from '../lib/data.js';
 import { ST, ZONES, B522, ESC, zn, zAgg, labelCalc } from '../lib/model.js';
 import { BrandLogo } from '../lib/brands.jsx';
 import { go, openGuest, openStation } from '../lib/nav.js';
-import { Button, Pill, Num, Field, NumberStepper, Warn, Hint, Disclosure } from '../ui/kit.jsx';
+import { Button, Num, Field, NumberStepper, Warn, Hint, Disclosure } from '../ui/kit.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { QR } from '../lib/qr.jsx';
-import { SrcTag } from '../components/common.jsx';
 import { Sticker } from './Labels.jsx';
 
 function NfcCard() {
@@ -91,25 +90,6 @@ function CalcCard({ lc, tot30 }) {
   );
 }
 
-function CritCard() {
-  if (!INS) return null;
-  const B = INS.ms.blocks, tone = { yes: 'g', part: 'o', no: 'x' }, cnt = { yes: 0, part: 0, no: 0 }; B.forEach(b => cnt[b.nfc]++);
-  return (
-    <><p className="lead-p">{t('cr.sub', { p: INS.ms.period, forms: INS.ms.forms, y: cnt.yes, pa: cnt.part, no: cnt.no })}</p>
-      <div className="tw"><table className="crit">
-        <thead><tr><th>{t('cr.th.block')}</th><th className="n">{t('cr.th.ms')}</th><th>{t('cr.th.weak')}</th><th>{t('cr.th.nfc')}</th></tr></thead>
-        <tbody>{B.map(b => (
-          <tr key={b.k}>
-            <td><b>{t('cr.b.' + b.k)}</b><div className="small muted">{t('cr.role.' + b.role)}</div></td>
-            <td className={'n ' + scoreCls(b.score)}>{pc1(b.score)}</td>
-            <td className="small">{b.items.length ? b.items.map(([k, v]) => <div key={k}>{t('cr.i.' + k)} <span className={scoreCls(v)}>{pc1(v)}</span></div>) : <span className="muted">—</span>}</td>
-            <td className="small"><Pill tone={tone[b.nfc]}>{t('cr.cv.' + b.nfc)}</Pill><div>{t('cr.how.' + b.k)}</div></td>
-          </tr>))}</tbody>
-      </table></div>
-    </>
-  );
-}
-
 function Scen({ ic, title, d, onClick }) {
   return (
     <button type="button" className="li" onClick={onClick}>
@@ -139,14 +119,13 @@ export default function About() {
   const S = useStore();
   const azs = ST.filter(s => !s.hotel);
   const tot30 = ZONES.reduce((a, z) => a + zAgg(z).n, 0); const lc = labelCalc();
-  const ms = INS && INS.ms;
   return (
     <div className="stack">
       <div className="hero">
         <div className="hero-t">
           <div className="eyebrow">{t('ov2.pill')}</div>
           <h1>{t('ov2.h1')}</h1>
-          <p>{t('ov2.lead', { forms: ms ? ms.forms : 160, st: ms ? ms.stationsVisited : 80, n: fmt(azs.length) })}</p>
+          <p>{t('ov2.lead')}</p>
           <div className="row">
             <Button onClick={() => openGuest(B522, 'fuel')}>{t('ov.tryGuest')}</Button>
             <Button variant="gray" onClick={() => go('rating')}>{t('ov2.toRating')}</Button>
@@ -158,19 +137,9 @@ export default function About() {
       <Flow />
       <h2 className="sec-h">{t('ui.more2')}</h2>
       <div className="disc-group">
-        {ms && <Disclosure title={t('ov2.cmpH')}>
-          <div className="tw"><table className="cmp">
-            <thead><tr><th></th><th>{t('ov2.cmpMs')}</th><th>{t('ov2.cmpNfc')}</th></tr></thead>
-            <tbody>{(PR ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5, 6]).map(i => {
-              const p = { st: ms.stationsVisited, n: fmt(azs.length), p: pct0(ms.stationsVisited / azs.length), forms: ms.forms, nps: f1(ms.agency.nps), terr: ms.agency.territory, tot: f1(ms.total), cost: fmt(lc.cost || 0) };
-              return <tr key={i}><td>{t('ov2.c' + i)}</td><Tx as="td" data-l={t('ov2.cmpMs')} k={'ov2.c' + i + 'a'} p={p} /><Tx as="td" data-l={t('ov2.cmpNfc')} k={'ov2.c' + i + 'b'} p={p} /></tr>;
-            })}</tbody>
-          </table></div>
-        </Disclosure>}
         <Disclosure title={t('nf.h')}><NfcCard /></Disclosure>
         {INS && <Disclosure title={t('pl.h', { city: loc(APP.pilotCity), n: APP.pilotCount })}><PilotCard /></Disclosure>}
         {PR && <Disclosure title={t('calc.h')}><CalcCard lc={lc} tot30={tot30} /></Disclosure>}
-        {INS && <Disclosure title={t('cr.h')} right={<SrcTag k="real" />}><CritCard /></Disclosure>}
         <Disclosure title={t('ov.scen')}>
           <div className="lst">
             <Scen ic="fuel" title={t('ov.sc0.t')} d={t('ov.sc0.d')} onClick={() => openGuest(B522, 'fuel')} />
