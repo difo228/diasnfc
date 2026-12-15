@@ -32,3 +32,12 @@ body { padding: env(safe-area-inset-top) max(20px, env(safe-area-inset-right)) e
 .gp-qr { justify-self: center; background: #fff; border-radius: 8px; padding: 8px; line-height: 0 }
 .gp-steps { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 4px }
 .rv-list { display: grid } .rv { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--sep) } .rv:last-child { border-bottom: 0; padding-bottom: 0 } .rv:first-child { padding-top: 0 } .rv svg { flex: none } .rv-b { flex: 1; min-width: 0 }
+
+/* Движение без библиотеки анимаций: шаг выезжает справа, подсказка опускается сверху, нажатие чуть сжимает кнопку */
+@keyframes gpIn { from { opacity: 0; transform: translateX(24px) } to { opacity: 1; transform: none } }
+@keyframes gpDrop { from { opacity: 0; transform: translateY(-8px) } to { opacity: 1; transform: none } }
+.gp-anim { animation: gpIn .24s var(--ease) both }
+.toast-host .toast { animation: gpDrop .24s var(--ease) both }
+.gp .btn { transition: background-color .16s var(--ease), color .16s var(--ease), opacity .16s var(--ease), transform .16s var(--ease) }
+.gp-face, .gp-chip { transition: background-color .16s var(--ease), transform .16s var(--ease) }
+.gp .btn:active:not(:disabled), .gp-face:active, .gp-chip:active { transform: scale(.97) }

@@ -4,6 +4,7 @@
 // ссылку …/exec вставить в src/guest/config.js (endpoint).
 // Обновили код: Развернуть → Управление развертываниями → ✏️ → Версия: «Новая версия» → Развернуть (ссылка не изменится).
 // Настройка — в меню таблицы «Дашборд» (появляется после обновления страницы): код доступа к телефонам и почта для уведомлений.
+// Письма: на каждую оценку 1–2 и когда гость просит перезвонить. Защита от накрутки — см. allow_().
 // Важно: сначала укажите почту (Google попросит разрешение на отправку писем) и только потом разворачивайте новую версию.
 
 const SHEET = 'Отзывы';
@@ -92,7 +93,29 @@ function phones_(code) {
   return { ok: true, phones };
 }
 
-// ---------- письмо, когда гость просит перезвонить ----------
+// ---------- защита от накрутки ----------
+// Форма публичная. Новый отзыв не записываем, если:
+// - с этого телефона эту зону уже оценивали за последние DEV_MIN минут (страница хранит метку телефона у себя);
+// - у этой зоны за час уже ZONE_PER_HOUR новых отзывов: столько с одной таблички не бывает;
+// - по всей сети за час больше ALL_PER_HOUR новых отзывов. Когда таблички будут на всех АЗС, поднимите это число.
+// Уточнения к уже записанному отзыву (причины, комментарий, телефон) не ограничиваются.
+const DEV_MIN = 30, ZONE_PER_HOUR = 10, ALL_PER_HOUR = 300;
+
+function allow_(d) {
+  const cache = CacheService.getScriptCache(), h = Math.floor(Date.now() / 3600e3);
+  const dev = String(d.dev || '').replace(/[^\w-]/g, '').slice(0, 40);
+  const kDev = dev ? 'dev:' + dev + ':' + d.station + ':' + d.zone : '';
+  const kZone = 'zone:' + h + ':' + d.station + ':' + d.zone, kAll = 'all:' + h;
+  const got = cache.getAll([kDev, kZone, kAll].filter(String));
+  if (kDev && got[kDev]) return false;
+  const z = Number(got[kZone]) || 0, a = Number(got[kAll]) || 0;
+  if (z >= ZONE_PER_HOUR || a >= ALL_PER_HOUR) return false;
+  cache.putAll({ [kZone]: String(z + 1), [kAll]: String(a + 1) }, 3700);
+  if (kDev) cache.put(kDev, '1', DEV_MIN * 60);
+  return true;
+}
+
+// ---------- письма: оценка 1–2 и просьба перезвонить ----------
 // Адрес хранится в свойствах скрипта, на сайте и в репозитории его нет.
 const MAIL_PROP = 'MAIL_TO', MAIL_MAX = 5, MAILS_PER_HOUR = 20;
 const DASH_URL = 'https://difo228.github.io/diasnfc/#alerts';
@@ -101,7 +124,7 @@ function setNotifyEmail() {
   const ui = SpreadsheetApp.getUi(), props = PropertiesService.getScriptProperties();
   const now = props.getProperty(MAIL_PROP);
   const r = ui.prompt('Почта для уведомлений',
-    'Куда присылать письмо, когда гость просит перезвонить? Можно несколько адресов через запятую (до ' + MAIL_MAX + '). Пустое поле — не присылать.'
+    'Куда присылать письма об оценках 1–2 и просьбах гостей перезвонить? Можно несколько адресов через запятую (до ' + MAIL_MAX + '). Пустое поле — не присылать.'
     + (now ? '\n\nСейчас: ' + now : ''), ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
   const list = r.getResponseText().split(/[,;\s]+/).filter(String);
@@ -114,21 +137,50 @@ function setNotifyEmail() {
   const to = list.join(',');
   try {
     MailApp.sendEmail(to, 'Petroretail NFC: уведомления включены',
-      'Это пробное письмо. Сюда будут приходить просьбы гостей перезвонить: телефон, АЗС, оценка и причины.', { name: 'Petroretail NFC' });
+      'Это пробное письмо. Сюда будут приходить оценки 1–2 и просьбы гостей перезвонить: АЗС и зона, оценка, причины, а при просьбе перезвонить — телефон.', { name: 'Petroretail NFC' });
   } catch (e) { ui.alert('Не удалось отправить пробное письмо: ' + e.message + '. Адрес не сохранён.'); return; }
   props.setProperty(MAIL_PROP, to);
   ui.alert('Готово. Отправили пробное письмо на ' + list.join(', ') + '. Если его нет, проверьте папку «Спам».');
 }
 
-// Ошибка почты не должна мешать сохранению отзыва, поэтому всё внутри try
+// Кому писать, с учётом лимита: форма публичная, не даём завалить почту. Отзывы всё равно есть в таблице.
+function mailTo_() {
+  const to = PropertiesService.getScriptProperties().getProperty(MAIL_PROP);
+  if (!to) return null;
+  const cache = CacheService.getScriptCache(), key = 'mails' + Math.floor(Date.now() / 3600e3), sent = Number(cache.get(key)) || 0;
+  if (sent >= MAILS_PER_HOUR) return null;
+  cache.put(key, String(sent + 1), 3700);
+  return to;
+}
+const one_ = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+const when_ = d => Utilities.formatDate(new Date(Number(d.t) || Date.now()), 'GMT+5', 'dd.MM.yyyy HH:mm');
+
+// Оценка 1–2: письмо сразу после касания смайла. Причины гость выбирает позже, они будут в дашборде.
+function notifyLow_(d, rating) {
+  try {
+    const to = mailTo_();
+    if (!to) return;
+    const place = one_(d.station, 20) + ' · ' + ZONE[d.zone];
+    const lines = [
+      'Гость поставил ' + rating + ' из 5.', '',
+      'Где: ' + place,
+      'Время: ' + when_(d),
+      'Откуда: ' + (d.src === 'qr' ? 'QR-код' : 'NFC-метка') + (d.lang === 'kk' ? ', страница на казахском' : ''), '',
+      'Причины и комментарий гость может добавить через минуту: они появятся в дашборде и в таблице.',
+      'Если гость попросит перезвонить, придёт отдельное письмо с телефоном.', '',
+      'Дашборд: ' + DASH_URL,
+      'Таблица: ' + SpreadsheetApp.getActive().getUrl()
+    ];
+    MailApp.sendEmail(to, 'Оценка ' + rating + ' из 5: ' + place, lines.join('\n'), { name: 'Petroretail NFC' });
+  } catch (e) { console.error('Письмо не отправлено: ' + e.message); }
+}
+
+// Просьба перезвонить. Ошибка почты не должна мешать сохранению отзыва, поэтому всё внутри try
 function notify_(d, rating, phone) {
   try {
-    const to = PropertiesService.getScriptProperties().getProperty(MAIL_PROP);
+    const to = mailTo_();
     if (!to) return;
-    const cache = CacheService.getScriptCache(), key = 'mails' + Math.floor(Date.now() / 3600e3), sent = Number(cache.get(key)) || 0;
-    if (sent >= MAILS_PER_HOUR) return;   // форма публичная: не даём завалить почту, отзывы всё равно есть в таблице
-    cache.put(key, String(sent + 1), 3700);
-    const one = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+    const one = one_;
     const place = one(d.station, 20) + ' · ' + ZONE[d.zone];
     const lines = [
       'Гость просит перезвонить.', '',
@@ -138,7 +190,7 @@ function notify_(d, rating, phone) {
       'Оценка: ' + rating + ' из 5',
       d.chipsText ? 'Причины: ' + one(d.chipsText, 300) : '',
       d.comment ? 'Комментарий: ' + one(d.comment, 600) : '',
-      'Время: ' + Utilities.formatDate(new Date(Number(d.t) || Date.now()), 'GMT+5', 'dd.MM.yyyy HH:mm'),
+      'Время: ' + when_(d),
       d.lang === 'kk' ? 'Язык гостя: казахский' : '', '',
       'После звонка поставьте в таблице статус «Решено»: ' + SpreadsheetApp.getActive().getUrl(),
       'Дашборд: ' + DASH_URL
@@ -154,10 +206,10 @@ function doPost(e) {
   if (d.action === 'phones') return out_(phones_(d.key));
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
-  let callback = null;   // гость впервые оставил телефон — после записи отправим письмо
+  let callback = null, low = 0;   // после записи: письмо о телефоне гостя и об оценке 1–2
   try {
     const id = String(d.id || '').slice(0, 40);
-    if (!id || !d.station || !ZONE[d.zone]) return out_({ ok: false });
+    if (!id || !/^[A-Z]{1,2}-\d{2,3}$/.test(String(d.station)) || !ZONE[d.zone]) return out_({ ok: false });
     const sh = sheet_();
     const r = rowOf_(sh, id);
     const chips = (Array.isArray(d.chips) ? d.chips : []).map(String).join(',').slice(0, 300);
@@ -166,6 +218,8 @@ function doPost(e) {
     const digits = phone.replace(/\D/g, '').length;
     if (digits >= 10 && digits <= 15 && (r < 0 || !sh.getRange(r, COL.phone).getValue())) callback = { rating, phone: phone.slice(1) };
     if (r < 0) {
+      if (!allow_(d)) return out_({ ok: false, error: 'limit' });
+      if (rating <= 2) low = rating;
       sh.appendRow([new Date(Number(d.t) || Date.now()), txt_(d.station, 20), ZONE[d.zone], rating,
         txt_(d.chipsText, 300), txt_(d.comment), phone, rating <= 2 ? 'Новая' : '',
         txt_(d.lang, 5), txt_(d.src, 10), txt_(d.device, 10), id, d.zone, chips]);
@@ -178,6 +232,7 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+  if (low) notifyLow_(d, low);
   if (callback) notify_(d, callback.rating, callback.phone);
   return out_({ ok: true });
 }

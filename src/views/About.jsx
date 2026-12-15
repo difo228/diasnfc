@@ -48,7 +48,7 @@ function PilotCard() {
         </div>
         <div>
           <h3>{t('pl.readyH')}</h3>
-          <ul className="pl-list"><Li ok k="pl.r1" /><Li ok k="pl.r2" /><Li ok k="pl.r3" /><Li k="pl.r4" /><Li k="pl.r5" /><Li k="pl.r6" /></ul>
+          <ul className="pl-list"><Li ok k="pl.r1" /><Li ok k="pl.r2" /><Li ok k="pl.r3" /><Li ok k="pl.r5" /><Li k="pl.r4" /><Li k="pl.r7" /><Li k="pl.r6" /></ul>
           <h3 className="mt-l">{t('pl.critH')}</h3>
           <ul className="pl-list">{['pl.c1', 'pl.c2', 'pl.c3'].map(k => <li key={k}><span className="pl-ic dotm" aria-hidden="true" /><span>{t(k)}</span></li>)}</ul>
         </div>
