@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import { IconButton } from './kit.jsx';
+import { Icon } from './Icon.jsx';
 import { cx } from '../lib/cx.js';
 import { ut as t } from './text.js';
-import { useStore } from '../lib/store.js';
+import { useStore, closeToast, holdToast } from '../lib/store.js';
 import { slow } from './motion.js';
 
 export function useMedia(q) {
@@ -79,10 +80,18 @@ export function Toast() {
     <div className="toast-host" role="status" aria-live="polite">
       <AnimatePresence>
         {x && (
-          <motion.div key={x.id} className="toast" initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}
-            transition={slow}>
-            {x.text}
-          </motion.div>
+          x.act ? (
+            // нажимаемая подсказка: например, «Новая оценка» открывает эту оценку
+            <motion.button key={x.id} type="button" className="toast toast-act" initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}
+              transition={slow} onClick={() => { closeToast(); x.act() }} onMouseEnter={() => holdToast(true)} onMouseLeave={() => holdToast(false)}>
+              <span>{x.text}</span><Icon name="chevron" size={16} />
+            </motion.button>
+          ) : (
+            <motion.div key={x.id} className="toast" initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}
+              transition={slow}>
+              {x.text}
+            </motion.div>
+          )
         )}
       </AnimatePresence>
     </div>, document.body);

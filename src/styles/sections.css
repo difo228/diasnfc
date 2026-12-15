@@ -72,6 +72,7 @@ button.net:hover { background: var(--inset) } .net b { font-size: 17px; font-var
 .st-head { display: grid; gap: 4px } .st-title { font-size: 22px; line-height: 28px; margin-top: 8px }
 .rv-list { display: grid } .rv { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--sep) } .rv:last-child { border-bottom: 0; padding-bottom: 0 } .rv:first-child { padding-top: 0 }
 .rv svg { flex: none } .rv-b { flex: 1; min-width: 0 }
+.rv.flash { margin: 0 -8px; padding-inline: 8px; border-radius: 8px }   /* подсвеченная оценка: фон чуть шире текста */
 
 /* алерты */
 .al { display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--sep); scroll-margin: 96px }

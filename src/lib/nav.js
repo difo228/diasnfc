@@ -15,6 +15,8 @@ export function afterRoute() {
   setTimeout(() => { const e = document.getElementById(id); if (e) { e.scrollIntoView({ block: 'center', behavior: 'smooth' }); e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash') } }, 380);
 }
 export const openStation = s => set({ station: s });
+// карточка АЗС с подсвеченной оценкой (из подсказки «Новая оценка» и списка на «Обзоре»)
+export const openReview = r => set({ station: r.z.st, focusRev: r.id });
 export const closeStation = () => set({ station: null });
 export const openGuest = (s, zk) => { S.guestTarget = { s, zk, n: Date.now() }; S.station = null; go('guest') };
 export const openExport = cat => set({ exportCat: cat || 'all' });

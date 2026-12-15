@@ -3,6 +3,7 @@
 // Телефонов скрипт не отдаёт, статус («Решено») ставится в самой таблице.
 import { CONFIG } from '../guest/config.js';
 import { bump, toast } from './store.js';
+import { openReview } from './nav.js';
 import { t } from './i18n.jsx';
 import { now, DAY } from './format.js';
 import { ST, ZONES, FEED, ZT, zn } from './model.js';
@@ -59,7 +60,7 @@ async function load() {
       const seen = last == null ? null : new Set(LIVE.items.map(r => r.id));
       apply(raw); last = json; LIVE.state = 'ok'; LIVE.ver++;
       const fresh = seen && LIVE.items.find(r => !seen.has(r.id));
-      if (fresh) toast(t('lv.toast', { r: fresh.r, num: fresh.z.st.num, zone: zn(fresh.z.k, 'short') }));
+      if (fresh) toast(t('lv.toast', { r: fresh.r, num: fresh.z.st.num, zone: zn(fresh.z.k, 'short') }), () => openReview(fresh));
       bump();
     }
   } catch (e) {

@@ -224,6 +224,8 @@ button.sel-sm { height: 32px; font-size: 13px }
 .dlg.lg { width: min(720px, 100%); padding: 0 }
 .toast-host { position: fixed; top: calc(env(safe-area-inset-top) + 16px); left: 0; right: 0; display: flex; justify-content: center; z-index: 120; pointer-events: none }
 .toast { max-width: min(480px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 12px; background: #24282B; color: #ECEEEF; line-height: 20px; box-shadow: var(--sh-pop) }
+.toast-act { pointer-events: auto; display: flex; align-items: center; gap: 8px; font: inherit; text-align: left; cursor: pointer; transition: background-color .16s var(--ease) }
+.toast-act:hover { background: #2E3337 } .toast-act svg { flex: none; opacity: .7 }
 
 /* ---------- плашки, показатели, шкала, полосы ---------- */
 .pill { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; height: 20px; border-radius: 4px; font-size: 12px; font-weight: 500; white-space: nowrap; vertical-align: middle }

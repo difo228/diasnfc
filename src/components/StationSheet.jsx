@@ -1,4 +1,5 @@
 // Карточка АЗС: показатели, зоны, динамика, последние отзывы, метки.
+import { useEffect } from 'react';
 import { t, loc } from '../lib/i18n.jsx';
 import { f2, pct, fmt, stText, dstr, tstr } from '../lib/format.js';
 import { S } from '../lib/store.js';
@@ -36,7 +37,20 @@ export function StationHeader({ s }) {
 export function StationBody({ s, inline }) {
   const a = sAgg(s), a7 = sAgg(s, 7);
   const daily = []; for (let d = 0; d < 30; d++) { let n = 0, sum = 0; s.zones.forEach(z => { n += z.n[d]; sum += z.sum[d] }); daily.push(n ? sum / n : null) }
-  const revs = s.zones.flatMap(z => z.reviews).sort((x, y) => y.t - x.t).slice(0, 8);
+  const all = s.zones.flatMap(z => z.reviews).sort((x, y) => y.t - x.t);
+  // оценку, которую открыли из подсказки или с «Обзора», показываем всегда и подсвечиваем
+  const focus = !inline && S.focusRev, fr = focus && all.find(r => r.id === focus);
+  let revs = all.slice(0, 8); if (fr && !revs.includes(fr)) revs = revs.slice(0, 7).concat(fr);
+  useEffect(() => {
+    if (!focus) return;
+    const tm = setTimeout(() => {
+      S.focusRev = null;
+      const e = document.getElementById('rv-' + focus); if (!e) return;
+      e.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash');
+    }, 420);   // после того как карточка выехала
+    return () => clearTimeout(tm);
+  }, [focus, s]);
   return (
     <div className="stack">
       <div className="kpis kpis-3">
@@ -56,7 +70,7 @@ export function StationBody({ s, inline }) {
       <Card title={t('st.byDay')}><TrendChart avgs={daily} height={184} /></Card>
       <Card title={t('st.last')}>
         {revs.length ? <div className="rv-list">{revs.map(r => (
-          <div className="rv" key={r.id}>
+          <div className="rv" key={r.id} id={inline ? undefined : 'rv-' + r.id}>
             <Face r={r.r} size={32} />
             <div className="rv-b"><b>{zn(r.z.k, 'short')}</b> <span className="muted small">· {dstr(r.t)}, {tstr(r.t)} · {r.ch.toUpperCase()}</span>
               <div className="small">{[r.chips.map(c => chip(c)).join(', '), r.comment && '«' + cmtText(r.comment) + '»'].filter(Boolean).join(' · ')}</div>

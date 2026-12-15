@@ -17,7 +17,8 @@ export const S = {
   rt: { src: 'ms', q: '', fil: '', onlyMs: false, sort: 'ms', dir: 1, all: false },
   pf: 'all',
   af: 'open',
-  toast: null
+  toast: null,
+  focusRev: null        // отзыв, который подсветить в открытой карточке АЗС
 };
 
 let version = 0;
@@ -28,8 +29,13 @@ const subscribe = cb => { subs.add(cb); return () => subs.delete(cb) };
 export function useStore() { useSyncExternalStore(subscribe, () => version); return S }
 
 let toastTimer = 0, toastId = 0;
-export function toast(text) {
+// act — что сделать по нажатию на подсказку (например, открыть новую оценку); такая подсказка висит дольше
+export function toast(text, act) {
   clearTimeout(toastTimer);
-  S.toast = { text, id: ++toastId }; bump();
-  toastTimer = setTimeout(() => { S.toast = null; bump() }, 2800);
+  S.toast = { text, id: ++toastId, act: act || null }; bump();
+  hideToast(act ? 6000 : 2800);
 }
+function hideToast(ms) { clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; bump() }, ms) }
+export function closeToast() { clearTimeout(toastTimer); S.toast = null; bump() }
+// пока мышь над подсказкой, она не исчезает
+export function holdToast(on) { if (on) clearTimeout(toastTimer); else if (S.toast) hideToast(2000) }

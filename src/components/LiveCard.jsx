@@ -6,7 +6,7 @@ import { f1, now, ago } from '../lib/format.js';
 import { APP } from '../lib/data.js';
 import { LIVE } from '../lib/live.js';
 import { inScope, zn, chip } from '../lib/model.js';
-import { openStation } from '../lib/nav.js';
+import { openReview } from '../lib/nav.js';
 import { Card } from '../ui/kit.jsx';
 import { Face } from '../ui/Face.jsx';
 import { slow } from '../ui/motion.js';
@@ -29,7 +29,7 @@ export function LiveCard() {
               // текст комментария на первый экран не выводим: написать может кто угодно; он есть в алерте и карточке АЗС
               const what = [r.chips.map(c => chip(c)).join(', '), r.comment && t('lv.cmt'), r.hasContact && t('lv.phone')].filter(Boolean).join(' · ');
               return (
-                <motion.button key={r.id} type="button" className="li" onClick={() => openStation(r.z.st)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={slow}>
+                <motion.button key={r.id} type="button" className="li" onClick={() => openReview(r)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={slow}>
                   <Face r={r.r} size={40} />
                   <span className="li-t"><b>{r.z.st.num} · {zn(r.z.k, 'short')}</b><small>{loc(r.z.st.city)}{what ? ' · ' + what : ''}</small></span>
                   <span className="li-r">{ago(now() - r.t)}</span>
